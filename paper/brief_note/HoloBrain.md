@@ -6,6 +6,18 @@
 
 ![](../../Attachments/holobrain_network_architecture.svg)
 
+![](../../Attachments/HoloBrain-0总览.png)
+
+![holobrain-qwen-depth-spatial-network](../../Attachments/holobrain-qwen-depth-spatial-network.drawio)
+
+projection_mat 是将模型 3d 坐标系 ego 中三维点，直接映射到第 V 个相机图像坐标系上二维像素坐标”的 4×4 齐次投影矩阵。
+
+在计算几何特征时，其实是通过 projection_mat 借助 get_pts 将把图像每个像素格子在不同候选深度 ddd 下的 `[u·d, v·d, d, 1]` 反算回统一 3D 坐标系下的 `(x, y, z)`，给 2D 视觉特征赋予 3D 空间位置。
+
+pts_fc 把 xyz 编码成位置特征。
+
+几何特征本质是 hVj 把各相机特征网格沿深度候选档位反投影到 `ego` 坐标系得到视锥 3D 点阵，用 `pts_fc` 编码后按模型预测的深度概率加权汇总成“3D 位置特征”，再与编码后的 RGB 特征、深度特征（可选）融合成带有 3D 空间感知的视觉特征。
+
 ## 原理
 ###  异步平滑
 #### 推理侧：simpleRTC
@@ -47,6 +59,30 @@ i >= H：保持原始新预测
 | 时间条件    | **整条轨迹共用一个扩散时间步**；替换前缀后没有给它单独设置时间步                      | 前缀的时间设为 1，后缀保持采样时间；模型能区分“已确定”和“待生成” |
 | 训练 loss | **仍计算前缀的动作误差**                                          | **只计算后缀的误差**                        |
 | 推理      | 默认从噪声生成整段轨迹，没有与训练替换对应的前缀锁定过程                            | 每次生成迭代都写回旧 chunk 提供的前缀              |
+
+### 损失计算 
+
+**标签：**
+
+数据管线从示教记录采样未来 64 个关节状态，用 URDF 做正运动学，再把每个连杆位姿变换到 EGO，得到 `pred_robot_state`，形状是 `[B,64,14,8]`，最后一维状态包含 `[关节角, x, y, z, qw, qx, qy, qz]`。在 HC-TJ 实现中，选头部相机坐标系为 EGO。
+
+**预测：**
+
+模型预测 `[关节角残差, Δx, Δy, Δz, Δqw, Δqx, Δqy, Δqz]`，然后将这个残差加当前状态，得到未来的关节角和该关节对应连杆在 EGO 系中的位姿。
+
+**损失计算：**
+
+直接路径，计算 `loss_angle`、`loss_xyz`、`loss_rot`。关节角归一化，然后算 Smooth L1，姿态转 3x3 旋转矩阵算 Smooth L1.
+
+FK 路径，复用损失函数，后缀加上 \_fk，其中 loss_angle 和 fk 版本完全一样。反归一化之后通过 pytorch_kinematics,算相关连杆位姿再变换 EGO。
+
+### 动作解码块顺序
+
+![](../../Attachments/holobrain-0_action_decoder.png)
+
+### 关节注意力
+
+![](../../Attachments/holobrain0-joint-att.png)
 
 # 论文实践
 ## 构建 roboRwin 数据
@@ -257,4 +293,15 @@ python scripts/inference_server.py --model_dir "/data/tmp/holobrain_test/260823_
 
 # 客户端
 python scripts/eval_hc_tj_async.py --server-url http://127.0.0.1:2000/holobrain/hc_tj_async/v1 --dataset-path /data/workspaces/RoboOrchardLab/projects/holobrain/data/arrow_dataset/hc_tj_260818_fix --sample-index 0 --sample-index 300 --sample-index 600 --timeout-seconds 300
+```
+
+#### 离线数据验证并渲染动作
+
+```python
+# 推理服务
+python scripts/inference_server.py --model_dir "/data/tmp/holobrain_test/holobrain/261118_export/export/model" --inference_prefi
+x hc_tj --input_profile hc_tj
+
+# 客户端
+python scripts/simulate_hc_tj_async_e2e.py     --server-host 127.0.0.1     --port 2000     --state-timeout-s 5.0
 ```
