@@ -64,9 +64,9 @@ Windows 端配置：
 
 若有远程，点击远程 Tab 页 `Http:Proxy` 设置为：`http://127.0.0.1:7890`（我远端的 linux 本机的 clash 也是使用这个端口），`Http:Proxy Support` 设置 `on`
 
-![](../Attachments/codex_1.png)
+![](../../Attachments/codex_1.png)
 
-![](../Attachments/codex_2.png)
+![](../../Attachments/codex_2.png)
 
 ## 相关问题：
 ### 之前 team 掉了，需要重新登录，重新登录显示 Sign-in could not be completed
