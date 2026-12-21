@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1120" viewBox="0 0 1720 1120" content="&lt;mxfile host=&quot;app.diagrams.net&quot; pages=&quot;1&quot;&gt;
+  &lt;diagram id=&quot;fig1&quot; name=&quot;01 传统VLA痛点与MEM破局&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1100&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1720&quot; pageHeight=&quot;1120&quot; math=&quot;0&quot; shadow=&quot;0&quot; adaptiveColors=&quot;auto&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;图 1：为什么传统 VLA 搞不定 15 分钟长程任务？三大死胡同 vs MEM 双尺度记忆破局&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sub&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;核心矛盾：机器人既需要【秒级高帧率像素细节】应对遮挡与试错，又需要【15分钟级全局语义记忆】追踪进度，且必须满足 50Hz 实时控制延迟！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;88&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;dead1&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;[×] 路线 A：单帧无记忆 VLA（如原版 π0 / OpenVLA）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;只看当前时刻单帧 o_t，相当于“只有 1 秒记忆的金鱼”：&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;自身遮挡致盲&amp;lt;/b&amp;gt;：手腕靠近筷子时挡住视线，最后几厘米瞎抓&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;容器/跨空间失忆&amp;lt;/b&amp;gt;：不记得黄油放进哪格抽屉（4选1仅 25%）&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;计时与计数丧失&amp;lt;/b&amp;gt;：擦玻璃不知擦了几秒、咖啡数不清舀了几勺&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;失败死循环&amp;lt;/b&amp;gt;：抓空后画面不变，无限重复一模一样的错误动作&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;255&quot; width=&quot;510&quot; x=&quot;40&quot; y=&quot;175&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;dead2&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;[×] 路线 B：把全量历史视频硬塞进 VLM 骨干&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;把过去 15 分钟拍到的多视角图像序列全部送入大模型：&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;Token 数量失控&amp;lt;/b&amp;gt;：3 相机 × 1Hz × 900秒 × 256 = &amp;lt;b&amp;gt;691,200 Token&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;算力平方爆炸&amp;lt;/b&amp;gt;：Transformer 自注意力 O(L²) 彻底撑爆显存&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;50Hz 闭环瘫痪&amp;lt;/b&amp;gt;：单步推理延迟飙升至数秒，机械臂僵硬失控&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;因果混淆陷阱&amp;lt;/b&amp;gt;：模仿学习极易偷懒照抄历史动作惯性而忽视视觉&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;255&quot; width=&quot;510&quot; x=&quot;605&quot; y=&quot;175&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;dead3&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;[×] 路线 C：无脑追加历史文本日志（Append-only Log）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;把执行过的所有历史子任务按顺序拼成长字符串：&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;训练期全是顺畅路径&amp;lt;/b&amp;gt;：[1.开抽屉 → 2.拿黄油 → 3.关抽屉]&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;推理期重试导致污染&amp;lt;/b&amp;gt;：一旦拿黄油滑脱重试 4 次，日志变成&amp;lt;br&amp;gt;  [1.开抽屉, 2.拿黄油, 3.拿黄油, 4.拿黄油, 5.拿黄油...]&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;训练-推理分布偏移 (OOD)&amp;lt;/b&amp;gt;：未见过的重复文本直接诱发模型崩溃&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;255&quot; width=&quot;510&quot; x=&quot;1170&quot; y=&quot;175&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;mem_core&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=17;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;[✓] MEM 破局方案：按“时间尺度 + 信息模态”解耦为【双尺度混合模态具身记忆】&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;像人类大厨做菜一样：最近几十秒靠“眼前的动态余像”，十几分钟前靠“脑海里不断擦写更新的精简便签本”！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;105&quot; width=&quot;1200&quot; x=&quot;260&quot; y=&quot;500&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;short_mem&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;◆ 尺度 1：短程密集视频 + 本体状态记忆（覆盖最近 5 ~ 54 秒）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;载体&amp;lt;/b&amp;gt;：改造 SigLIP-400M 为&amp;lt;b&amp;gt;时空可分离因果视频编码器&amp;lt;/b&amp;gt; + 线性映射 K 个历史关节状态 Token&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;零额外下游开销&amp;lt;/b&amp;gt;：27层 ViT 内部每 4 层跨帧融合后，&amp;lt;b&amp;gt;末层果断丢弃过去 K-1 帧 Token&amp;lt;/b&amp;gt;！&amp;lt;br&amp;gt;  传给 Gemma3-4B 的视觉 Token 数与“单帧无记忆模型”&amp;lt;b&amp;gt;100% 相同&amp;lt;/b&amp;gt;（每相机恒为 256 个）&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;攻克难题&amp;lt;/b&amp;gt;：① 手臂遮挡前记住物体精确坐标；② 精准感知擦拭时长与舀勺次数；&amp;lt;br&amp;gt;  ③ &amp;lt;b&amp;gt;上下文当场纠错 (In-Context Adaptation)&amp;lt;/b&amp;gt;：看清上一秒抓空或拉门失败，下一秒当场换策略！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;245&quot; width=&quot;790&quot; x=&quot;40&quot; y=&quot;675&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;long_mem&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;◆ 尺度 2：长程压缩自然语言记忆 m_t（覆盖长达 15 分钟以上）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;载体&amp;lt;/b&amp;gt;：由同一套 Gemma3-4B 骨干在子任务边界自回归生成&amp;lt;b&amp;gt;更新摘要 m_{t+1} 覆盖旧 m_t&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;主动压缩与遗忘&amp;lt;/b&amp;gt;：把“放了绿碗、蓝碗、黄碗”合并为「已将三个碗放入顶柜」，丢弃过期琐碎细节&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;抗重试分布偏移&amp;lt;/b&amp;gt;：失败重试时不重复堆砌指令，仅记录真实已达成的世界状态里程碑&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;攻克难题&amp;lt;/b&amp;gt;：跨越十几分钟记住“哪些配料已备齐、哪个抽屉找过是空的”，且文本长度全程保持&amp;lt;br&amp;gt;  &amp;lt;b&amp;gt;O(1) 常数级&amp;lt;/b&amp;gt;（仅几十个 Token），彻底告别长上下文退化！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;245&quot; width=&quot;790&quot; x=&quot;890&quot; y=&quot;675&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;pi1_link&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;★ 与 π1 (paper_zh.md 参考文献 [82]) 的一脉相承&amp;lt;/b&amp;gt;：&amp;lt;br&amp;gt;π1 完整继承了上述“短程 1Hz 6帧视觉滑窗 + 长程滚动覆盖与主动遗忘文本记忆”双尺度架构，并将 MEM 的自由叙述便签 m_t 进一步升级为结构化的&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;【待办/已完成规划清单 Plan Section】 + 【任务相关物体状态档案 Object Dossier（如 fridge: both doors closed）】&amp;lt;/b&amp;gt;，将物理自主时程推向新高度！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;120&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;965&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ed1&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;dead1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;mem_core&quot; value=&quot;解决失忆与试错&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;295&quot; y=&quot;465&quot; /&gt;
+              &lt;mxPoint x=&quot;500&quot; y=&quot;465&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ed2&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;dead2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;mem_core&quot; value=&quot;解决 O(L²) 延迟爆炸&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ed3&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;dead3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.8;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;mem_core&quot; value=&quot;解决重试分布偏移&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;1425&quot; y=&quot;465&quot; /&gt;
+              &lt;mxPoint x=&quot;1220&quot; y=&quot;465&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;em1&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;mem_core&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;short_mem&quot; value=&quot;微观几何与动态 (秒级)&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;560&quot; y=&quot;640&quot; /&gt;
+              &lt;mxPoint x=&quot;435&quot; y=&quot;640&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;em2&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;mem_core&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;long_mem&quot; value=&quot;宏观语义与里程碑 (分钟级)&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;1160&quot; y=&quot;640&quot; /&gt;
+              &lt;mxPoint x=&quot;1285&quot; y=&quot;640&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;" style="background-color:#ffffff;font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB','Droid Sans Fallback',sans-serif;">
+  <defs>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.07" />
+    </filter>
+    <marker id="arrow_0" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4a7ebb" />
+    </marker>
+    <marker id="arrow_1" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#c94a4a" />
+    </marker>
+    <marker id="arrow_2" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#d9822b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1720" height="1120" fill="#ffffff" />
+  <rect x="40" y="20" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="50.1" font-size="22" text-anchor="middle"><tspan fill="#0f172a" font-weight="700">图 1：为什么传统 VLA 搞不定 15 分钟长程任务？三大死胡同 vs MEM 双尺度记忆破局</tspan></text>
+  <rect x="40" y="88" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="117.5" font-size="15" text-anchor="middle"><tspan fill="#0f172a" font-weight="400">核心矛盾：机器人既需要【秒级高帧率像素细节】应对遮挡与试错，又需要【15分钟级全局语义记忆】追踪进度，且必须满足 50Hz 实时控制延迟！</tspan></text>
+  <rect x="40" y="175" width="510" height="255" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="251.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">[×] 路线 A：单帧无记忆 VLA（如原版 π0 / OpenVLA）</tspan></text>
+  <text x="56.0" y="272.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">只看当前时刻单帧 o_t，相当于“只有 1 秒记忆的金鱼”：</tspan></text>
+  <text x="56.0" y="293.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">自身遮挡致盲</tspan><tspan fill="#172b4d" font-weight="400">：手腕靠近筷子时挡住视线，最后几厘米瞎抓</tspan></text>
+  <text x="56.0" y="314.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">容器/跨空间失忆</tspan><tspan fill="#172b4d" font-weight="400">：不记得黄油放进哪格抽屉（4选1仅 25%）</tspan></text>
+  <text x="56.0" y="335.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">计时与计数丧失</tspan><tspan fill="#172b4d" font-weight="400">：擦玻璃不知擦了几秒、咖啡数不清舀了几勺</tspan></text>
+  <text x="56.0" y="356.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">失败死循环</tspan><tspan fill="#172b4d" font-weight="400">：抓空后画面不变，无限重复一模一样的错误动作</tspan></text>
+  <rect x="605" y="175" width="510" height="255" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="621.0" y="251.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">[×] 路线 B：把全量历史视频硬塞进 VLM 骨干</tspan></text>
+  <text x="621.0" y="272.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">把过去 15 分钟拍到的多视角图像序列全部送入大模型：</tspan></text>
+  <text x="621.0" y="293.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">Token 数量失控</tspan><tspan fill="#172b4d" font-weight="400">：3 相机 × 1Hz × 900秒 × 256 = </tspan><tspan fill="#9e1c1c" font-weight="700">691,200 Token</tspan></text>
+  <text x="621.0" y="314.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">算力平方爆炸</tspan><tspan fill="#172b4d" font-weight="400">：Transformer 自注意力 O(L²) 彻底撑爆显存</tspan></text>
+  <text x="621.0" y="335.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">50Hz 闭环瘫痪</tspan><tspan fill="#172b4d" font-weight="400">：单步推理延迟飙升至数秒，机械臂僵硬失控</tspan></text>
+  <text x="621.0" y="356.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">因果混淆陷阱</tspan><tspan fill="#172b4d" font-weight="400">：模仿学习极易偷懒照抄历史动作惯性而忽视视觉</tspan></text>
+  <rect x="1170" y="175" width="510" height="255" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1186.0" y="251.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">[×] 路线 C：无脑追加历史文本日志（Append-only Log）</tspan></text>
+  <text x="1186.0" y="272.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">把执行过的所有历史子任务按顺序拼成长字符串：</tspan></text>
+  <text x="1186.0" y="293.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">训练期全是顺畅路径</tspan><tspan fill="#172b4d" font-weight="400">：[1.开抽屉 → 2.拿黄油 → 3.关抽屉]</tspan></text>
+  <text x="1186.0" y="314.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">推理期重试导致污染</tspan><tspan fill="#172b4d" font-weight="400">：一旦拿黄油滑脱重试 4 次，日志变成</tspan></text>
+  <text x="1186.0" y="335.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  [1.开抽屉, 2.拿黄油, 3.拿黄油, 4.拿黄油, 5.拿黄油...]</tspan></text>
+  <text x="1186.0" y="356.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">训练-推理分布偏移 (OOD)</tspan><tspan fill="#172b4d" font-weight="400">：未见过的重复文本直接诱发模型崩溃</tspan></text>
+  <rect x="260" y="500" width="1200" height="105" rx="10" ry="10" fill="#fff9db" stroke="#c99a2e" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="542.1" font-size="17" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">[✓] MEM 破局方案：按“时间尺度 + 信息模态”解耦为【双尺度混合模态具身记忆】</tspan></text>
+  <text x="860.0" y="566.1" font-size="17" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">像人类大厨做菜一样：最近几十秒靠“眼前的动态余像”，十几分钟前靠“脑海里不断擦写更新的精简便签本”！</tspan></text>
+  <rect x="40" y="675" width="790" height="245" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="746.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">◆ 尺度 1：短程密集视频 + 本体状态记忆（覆盖最近 5 ~ 54 秒）</tspan></text>
+  <text x="56.0" y="767.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#0b4f9c" font-weight="700">载体</tspan><tspan fill="#172b4d" font-weight="400">：改造 SigLIP-400M 为</tspan><tspan fill="#0b4f9c" font-weight="700">时空可分离因果视频编码器</tspan><tspan fill="#172b4d" font-weight="400"> + 线性映射 K 个历史关节状态 Token</tspan></text>
+  <text x="56.0" y="788.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#0b4f9c" font-weight="700">零额外下游开销</tspan><tspan fill="#172b4d" font-weight="400">：27层 ViT 内部每 4 层跨帧融合后，</tspan><tspan fill="#0b4f9c" font-weight="700">末层果断丢弃过去 K-1 帧 Token</tspan><tspan fill="#172b4d" font-weight="400">！</tspan></text>
+  <text x="56.0" y="809.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  传给 Gemma3-4B 的视觉 Token 数与“单帧无记忆模型”</tspan><tspan fill="#0b4f9c" font-weight="700">100% 相同</tspan><tspan fill="#172b4d" font-weight="400">（每相机恒为 256 个）</tspan></text>
+  <text x="56.0" y="830.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#0b4f9c" font-weight="700">攻克难题</tspan><tspan fill="#172b4d" font-weight="400">：① 手臂遮挡前记住物体精确坐标；② 精准感知擦拭时长与舀勺次数；</tspan></text>
+  <text x="56.0" y="851.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  ③ </tspan><tspan fill="#0b4f9c" font-weight="700">上下文当场纠错 (In-Context Adaptation)</tspan><tspan fill="#172b4d" font-weight="400">：看清上一秒抓空或拉门失败，下一秒当场换策略！</tspan></text>
+  <rect x="890" y="675" width="790" height="245" rx="10" ry="10" fill="#fff1df" stroke="#d9822b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="906.0" y="746.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">◆ 尺度 2：长程压缩自然语言记忆 m_t（覆盖长达 15 分钟以上）</tspan></text>
+  <text x="906.0" y="767.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">载体</tspan><tspan fill="#172b4d" font-weight="400">：由同一套 Gemma3-4B 骨干在子任务边界自回归生成</tspan><tspan fill="#9c4a00" font-weight="700">更新摘要 m_{t+1} 覆盖旧 m_t</tspan></text>
+  <text x="906.0" y="788.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">主动压缩与遗忘</tspan><tspan fill="#172b4d" font-weight="400">：把“放了绿碗、蓝碗、黄碗”合并为「已将三个碗放入顶柜」，丢弃过期琐碎细节</tspan></text>
+  <text x="906.0" y="809.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">抗重试分布偏移</tspan><tspan fill="#172b4d" font-weight="400">：失败重试时不重复堆砌指令，仅记录真实已达成的世界状态里程碑</tspan></text>
+  <text x="906.0" y="830.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">攻克难题</tspan><tspan fill="#172b4d" font-weight="400">：跨越十几分钟记住“哪些配料已备齐、哪个抽屉找过是空的”，且文本长度全程保持</tspan></text>
+  <text x="906.0" y="851.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  </tspan><tspan fill="#9c4a00" font-weight="700">O(1) 常数级</tspan><tspan fill="#172b4d" font-weight="400">（仅几十个 Token），彻底告别长上下文退化！</tspan></text>
+  <rect x="40" y="965" width="1640" height="120" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="1005.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">★ 与 π1 (paper_zh.md 参考文献 [82]) 的一脉相承</tspan><tspan fill="#172b4d" font-weight="400">：</tspan></text>
+  <text x="56.0" y="1026.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">π1 完整继承了上述“短程 1Hz 6帧视觉滑窗 + 长程滚动覆盖与主动遗忘文本记忆”双尺度架构，并将 MEM 的自由叙述便签 m_t 进一步升级为结构化的</tspan></text>
+  <text x="56.0" y="1047.5" font-size="15" text-anchor="start"><tspan fill="#1e6b24" font-weight="700">【待办/已完成规划清单 Plan Section】 + 【任务相关物体状态档案 Object Dossier（如 fridge: both doors closed）】</tspan><tspan fill="#172b4d" font-weight="400">，将物理自主时程推向新高度！</tspan></text>
+  <path d="M 295.0 430.0 L 295.0 455.0 Q 295.0 465.0 305.0 465.0 L 490.0 465.0 Q 500.0 465.0 500.0 475.0 L 500.0 500.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <rect x="344.0" y="454.0" width="107.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#c94a4a" stroke-width="1.2" />
+  <text x="397.5" y="469.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">解决失忆与试错</text>
+  <path d="M 860.0 430.0 L 860.0 500.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <rect x="793.5" y="454.0" width="133.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#c94a4a" stroke-width="1.2" />
+  <text x="860.0" y="469.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">解决 O(L²) 延迟爆炸</text>
+  <path d="M 1425.0 430.0 L 1425.0 455.0 Q 1425.0 465.0 1415.0 465.0 L 1230.0 465.0 Q 1220.0 465.0 1220.0 475.0 L 1220.0 500.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <rect x="1262.5" y="454.0" width="120.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#c94a4a" stroke-width="1.2" />
+  <text x="1322.5" y="469.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">解决重试分布偏移</text>
+  <path d="M 560.0 605.0 L 560.0 630.0 Q 560.0 640.0 550.0 640.0 L 445.0 640.0 Q 435.0 640.0 435.0 650.0 L 435.0 675.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <rect x="424.5" y="629.0" width="146.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="497.5" y="644.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">微观几何与动态 (秒级)</text>
+  <path d="M 1160.0 605.0 L 1160.0 630.0 Q 1160.0 640.0 1170.0 640.0 L 1275.0 640.0 Q 1285.0 640.0 1285.0 650.0 L 1285.0 675.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#arrow_2)" />
+  <rect x="1136.5" y="629.0" width="172.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#d9822b" stroke-width="1.2" />
+  <text x="1222.5" y="644.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">宏观语义与里程碑 (分钟级)</text>
+</svg>

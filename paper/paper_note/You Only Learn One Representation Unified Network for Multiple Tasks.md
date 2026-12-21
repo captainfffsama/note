@@ -10,7 +10,7 @@
 
 借用网上其他人绘制的一张 yolor 的总体结构图:
 
-![yolor_all](../../Algorithm/yolor_all.jpg)
+![yolor_all](../../DL_knowlege/yolor_all.jpg)
 
 ## 摘要
 

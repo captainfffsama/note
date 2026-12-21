@@ -116,4 +116,4 @@ $$
 
 ## 5 章中辅助头解读
 
-![](LearnToFold_chapter5.drawio)
+![](../drawio_Attachments/LearnToFold_chapter5.drawio)

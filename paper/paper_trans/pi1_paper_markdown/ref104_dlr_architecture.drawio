@@ -1,0 +1,119 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="dlr-104" name="Ref104_DLR_Architecture">
+    <mxGraphModel dx="1420" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1050" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="title104" value="参考文献 [104] DLR (Discover, Learn, and Reinforce) 架构与张量形状流转图" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="data_box" value="0. 原始数据与预处理 (LIBERO / 人类遥操作示范 D_human)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="320" height="880" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_img" value="第三人称 RGB 图像观测 I_t&#xa;原始渲染: [B, 3, 128, 128] (或 256x256)&#xa;预处理: Resize + 像素归一化 [0,1] + ImageNet 标准化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="data_box">
+          <mxGeometry x="20" y="50" width="280" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_prop" value="机器人本体感知状态 s_prop&#xa;末端位姿 (3+4) + 双指夹爪位置 (2)&#xa;张量形状: [B, 8] 或 [B, 9] (连续浮点标准化)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="data_box">
+          <mxGeometry x="20" y="155" width="280" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_act" value="示范动作标签 a_t&#xa;6-DoF 末端位姿增量 (dx,dy,dz,dR) + 1-DoF 夹爪&#xa;张量形状: [B, 7] (归一化至 [-1, 1])" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="data_box">
+          <mxGeometry x="20" y="250" width="280" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_enc" value="共享状态特征提取器&#xa;ResNet-18 视觉主干: [B,3,128,128] -&gt; [B, 512]&#xa;本体 MLP 编码: [B, 8] -&gt; [B, 64]&#xa;拼接融合特征 h_t: [B, 576]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;" vertex="1" parent="data_box">
+          <mxGeometry x="20" y="360" width="280" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="d_curate" value="生成轨迹过滤与 VLA 预训练语料预处理&#xa;1. 按成功指示器 y_i = 1 仅保留成功轨迹&#xa;2. 均匀采样 K 种模式下的高多样性轨迹&#xa;3. 图像适配下游 VLA: Resize [B, 3, 224, 224]&#xa;4. 动作适配:&#xa;   - OpenVLA: 分位数归一化 -&gt; 256 Bins 离散 Token [B, 7]&#xa;   - pi_0: 连续动作块切片 Normalization [B, H, 7]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="data_box">
+          <mxGeometry x="20" y="520" width="280" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_d1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="data_box" source="d_img" target="d_enc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_d2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="data_box" source="d_prop" target="d_enc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stage1" value="Stage 1: Discover (离线信息论行为模式发现 — 解耦探索冲突)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="400" y="90" width="1160" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="s1_enc" value="模式编码器 / 判别器 q_phi(z | s)&#xa;(VAE 变分后验 / 分类 MLP)&#xa;输入: 示范轨迹状态特征 h_t [B, 576]&#xa;输出: K 种离散行为模式 Logits [B, K]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="stage1">
+          <mxGeometry x="30" y="55" width="290" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="s1_lat" value="离散潜模式变量 z (Gumbel-Softmax / One-Hot)&#xa;先验分布: 均匀分类分布 p(z) = Uniform(1..K)&#xa;输出形状: 潜模式编码 z [B, K]&#xa;(代表同一任务的 K 种不同操作路径/风格)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="stage1">
+          <mxGeometry x="380" y="55" width="310" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="s1_loss" value="Stage 1 损失函数 (最大化互信息 I(Z; S) / 变分下界):&#xa;I(Z; S) = H(Z) - H(Z | S)&#xa;L_Discover = - E_{(s)~D_human} [ log q_phi(z | s) ] + beta * KL( q_phi(z|s) || p(z) )&#xa;(+ VAE 状态重构辅助项 -log p_psi(s | z))&#xa;作用: 离线将人类示范聚类为 K 个语义分明的操作模式，无需在线盲目试错" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="stage1">
+          <mxGeometry x="740" y="45" width="390" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_s1_1" value="[B, K]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;" edge="1" parent="stage1" source="s1_enc" target="s1_lat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_s1_2" value="计算互信息损失" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="stage1" source="s1_lat" target="s1_loss">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stage2" value="Stage 2: Learn (模式条件化策略行为克隆初始化)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="400" y="370" width="1160" height="240" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_emb" value="模式嵌入与特征拼接模块&#xa;潜变量嵌入: z [B, K] -&gt; Linear -&gt; e_z [B, 64]&#xa;状态+模式拼接: Concat(h_t [B,576], e_z [B,64])&#xa;融合条件张量 c_t: [B, 640]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="stage2">
+          <mxGeometry x="30" y="55" width="300" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_pol" value="模式条件化策略网络 pi_theta(a | s, z)&#xa;3层 MLP (640 -&gt; 256 -&gt; 256 -&gt; 14)&#xa;输出高斯分布均值 mu_theta [B, 7] 与标准差 sigma_theta [B, 7]&#xa;重参数化/采样连续动作 a_hat: [B, 7]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="stage2">
+          <mxGeometry x="380" y="55" width="320" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_loss" value="Stage 2 损失函数 (模式条件化行为克隆 BC):&#xa;L_Learn(theta) = E_{(s, a)~D_human, z~q_phi(z|s)} [ - log pi_theta(a | s, z) ]&#xa;(等价于高斯策略下的加权 MSE 回归损失 || a - mu_theta(s, z) ||^2)&#xa;作用: 让策略在每种模式 z 下都对齐到人类成功的流形起点" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="stage2">
+          <mxGeometry x="740" y="55" width="390" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_s2_1" value="[B, 640]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;" edge="1" parent="stage2" source="s2_emb" target="s2_pol">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_s2_2" value="[B, 7] 对齐示范动作" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="stage2" source="s2_pol" target="s2_loss">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stage3" value="Stage 3: Reinforce (保持多样性的在线 PPO 强化学习精炼与大规模数据生成)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="400" y="640" width="1160" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3_roll" value="并行仿真环境交互 (Rollout Collection)&#xa;每回合采样固定模式 z ~ Uniform(1..K)&#xa;Actor pi_theta(a_t | s_t, z) 与环境交互 T 步&#xa;收集轨迹: s [N,T,576], a [N,T,7], r_task [N,T,1]&#xa;Critic V_psi(s_t, z): [N,T,640] -&gt; 价值估计 [N,T,1]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="stage3">
+          <mxGeometry x="30" y="50" width="320" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3_rew" value="成功条件化势函数奖励塑形 (可选增强)&#xa;任务稀疏奖励: r_task = 1 (成功) / 0 (未完成)&#xa;成功门控势能: Phi_g(s_t) = y_i * d_hat(s_t)&#xa;内在多样性奖励: r_div = gamma*Phi_g(s_{t+1}) - Phi_g(s_t)&#xa;总奖励: r_total = r_task + alpha * r_div [N, T, 1]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="stage3">
+          <mxGeometry x="390" y="50" width="320" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3_loss" value="Stage 3 损失函数 (模式条件化 PPO Actor-Critic):&#xa;1. GAE 优势估计: A_hat_t [N, T, 1], 概率比 r_t(theta) = pi_theta(a|s,z) / pi_old(a|s,z)&#xa;2. Actor 裁剪损失: L_CLIP = - E [ min(r_t * A_hat_t, clip(r_t, 1-eps, 1+eps) * A_hat_t) ]&#xa;3. Critic 价值回归: L_V = E [ (V_psi(s_t, z) - R_hat_t)^2 ]&#xa;总损失: L_PPO = L_CLIP + c_1 * L_V - c_2 * Entropy(pi_theta)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="stage3">
+          <mxGeometry x="740" y="45" width="395" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3_vla" value="下游 VLA 基础模型大规模预训练 (Data Engine Output)&#xa;将 K 种高成功率 RL 策略生成的海量多模态轨迹池化 -&gt; 喂给 OpenVLA (7B 离散自回归交叉熵损失) 或 pi_0 (3B 连续动作块流匹配损失)&#xa;实现正相关数据扩展定律 (Data Scaling Law): 覆盖更广的状态-动作空间，大幅提升未见任务泛化率！" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;fontStyle=1;" vertex="1" parent="stage3">
+          <mxGeometry x="30" y="210" width="1105" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_s3_1" value="[N, T, 1]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;" edge="1" parent="stage3" source="s3_roll" target="s3_rew">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_s3_2" value="GAE 优势计算" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="stage3" source="s3_rew" target="s3_loss">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_s3_3" value="输出高成功率多样化轨迹库" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;" edge="1" parent="stage3" source="s3_roll" target="s3_vla">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cross1" value="h_t [B, 576]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#82b366;fontStyle=1;" edge="1" parent="1" source="d_enc" target="s1_enc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cross2" value="h_t [B, 576]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#6c8ebf;fontStyle=1;" edge="1" parent="1" source="d_enc" target="s2_emb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cross3" value="模式伪标签 z [B, K]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#d6b656;fontStyle=1;" edge="1" parent="1" source="s1_lat" target="s2_emb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cross4" value="初始化 Actor 权重 theta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#d79b00;fontStyle=1;" edge="1" parent="1" source="s2_pol" target="s3_roll">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cross5" value="轨迹清洗与格式转换" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#9673a6;fontStyle=1;" edge="1" parent="1" source="d_curate" target="s3_vla">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

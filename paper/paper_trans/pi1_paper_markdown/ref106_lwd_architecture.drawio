@@ -1,0 +1,124 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="lwd-106" name="Ref106_LWD_Architecture">
+    <mxGraphModel dx="1450" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1160" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title106" value="参考文献 [106] LWD (Learning While Deploying: 机群规模离线到在线强化学习 DIVL + QAM) 架构与张量流转图" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1600" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fleet_box" value="1. 真实机群部署与数据预处理闭环 (16 台双臂 AgiBot G1, 30Hz 关节位置控制)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="460" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_obs" value="多视角视觉与本体输入 (30Hz 同步采样):&#xa;- 3 路 RGB 相机 (1 头部 + 2 左右腕部): Resize [B, 3, 3, 224, 224]&#xa;- 任务语言指令 g: Gemma Tokenizer -&gt; [B, L_txt]&#xa;- 双臂+夹爪本体状态 q_t: [B, d_a] (如双7轴臂+2夹爪 d_a=16, 归一化 [-1,1])" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="fleet_box">
+          <mxGeometry x="20" y="45" width="420" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_hil" value="人机回环接管 (Human-in-the-Loop Intervention) 与轨迹打包:&#xa;- 机群异步执行策略 pi_theta，遇长尾故障时人工遥操作接管&#xa;- 接管帧用人工动作替换策略动作，标记接管掩码 I_int in {0, 1}&#xa;- 按 H=30 步切分为动作块 (1秒控制周期): a_t = a_{t:t+H} [B, 30, d_a]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="fleet_box">
+          <mxGeometry x="20" y="165" width="420" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_buf" value="离线+在线混合回放池 (D_off + B_on) 与稀疏奖励设计:&#xa;- 极简二值稀疏奖励: 回合成功终止 r = 1，其余所有步或失败 r = 0&#xa;- 离线预训练阶段: 采用 n-step 动作块 TD 目标加速长程稀疏奖励传播&#xa;- 在线部署阶段: 切换为 1-step 动作块 TD 目标 (避免策略与人工接管混合偏差)&#xa;- 仅将轻量策略 pi_theta 下发真机，重型价值网络 V_psi / Q_phi 留驻云端训练集群" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="fleet_box">
+          <mxGeometry x="20" y="295" width="420" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_fl1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="fleet_box" source="fl_obs" target="fl_hil">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_fl2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="fleet_box" source="fl_hil" target="fl_buf">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="vlm_lwd" value="2. 共享多模态骨干与动作块流生成器 (Shared VLM + Flow Action Expert)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="540" y="90" width="520" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="lwd_enc" value="视觉与文本编码:&#xa;- SigLIP-So400M 编码 3 路图像: [B,3,3,224,224] -&gt; Proj -&gt; [B, 3*N_p, D]&#xa;- 语言指令 + 本体嵌入 + 可学习 Readout Token [B, 1, D]&#xa;- 共享语言主干 (Gemma 3-270M-IT / PaliGemma-2B 体系):&#xa;  输出上下文 KV 缓存 &amp; 紧凑状态全局读出表征 z_t: [B, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="vlm_lwd">
+          <mxGeometry x="25" y="45" width="470" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="lwd_act" value="流匹配动作专家 (Flow-Based Action Expert, ~300M):&#xa;- 输入: 带噪动作块 a_t^s [B, 30, d_a] (流时间 s in [0, 1]) + VLM KV 缓存&#xa;- 预测条件速度向量场: f_theta(s, a_t^s, s_flow) -&gt; 形状 [B, 30, d_a]&#xa;- 推理积分 (s: 0 -&gt; 1): 从高斯噪声 a^0 ~ N(0,I) 生成动作块 a^1 [B, 30, d_a]&#xa;- 另维护一份冻结/慢更新的参考行为克隆速度场 f_beta(s, a_t^s, s_flow)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="vlm_lwd">
+          <mxGeometry x="25" y="205" width="470" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="lwd_pool" value="动作块时序注意力池化编码器 (Action Chunk Encoder for Critic):&#xa;输入动作块 a_t [B, 30, d_a] -&gt; Temporal Attention Pooling -&gt; e_a [B, D_a]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="vlm_lwd">
+          <mxGeometry x="25" y="375" width="470" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_lw1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="vlm_lwd" source="lwd_enc" target="lwd_act">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="divl_box" value="3. DIVL: 分布隐式价值学习 (云端鲁棒价值估计)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="90" width="540" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="divl_v" value="分布状态价值头 V_psi(s_t) (Categorical C51 离散原子分布):&#xa;- 输入: 状态读出表征 z_t [B, D]&#xa;- 输出: C 个离散价值支撑原子 (如 C=201, 覆盖 [v_min, v_max]) 的 Logits [B, C]&#xa;- Softmax 概率分布: p_psi(c | s_t) = softmax(logits)_c  (形状: [B, C])&#xa;- 目标: 拟合数据集动作价值 Q_bar_phi(s_t, a_t) 投影到 C 个原子上的分布 m(s_t, a_t)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="divl_box">
+          <mxGeometry x="25" y="45" width="490" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="divl_tau" value="不确定性自适应 tau-分位数提取 (Optimistic Quantile Target):&#xa;- 计算分布归一化熵 H_norm(p_psi) 衡量当前状态的数据支撑度/不确定性&#xa;- 数据充足处提高 tau (&gt;0.5 乐观择优)，高不确定处降低 tau (保守防外推崩溃)&#xa;- 从累积分布 CDF 中提取 tau-分位数作为自举目标: V_target(s_{t+H}) = Quantile_tau(p_psi) [B, 1]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="divl_box">
+          <mxGeometry x="25" y="195" width="490" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="divl_q" value="双标量动作块评论家 Clipped Double-Q Critic Q_{phi_1, phi_2}(s_t, a_t):&#xa;- 输入: Concat(z_t [B, D], e_a [B, D_a]) -&gt; 2 个独立残差 MLP 头&#xa;- 输出两个标量 Q 值: Q_1, Q_2 [B, 1]，目标更新取 min(Q_bar_1, Q_bar_2) 抑制高估" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="divl_box">
+          <mxGeometry x="25" y="330" width="490" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_dv1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="divl_box" source="divl_v" target="divl_tau">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_dv2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="divl_box" source="divl_tau" target="divl_q">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="qam_box" value="4. QAM (基于伴随匹配的 Q 学习策略提取) 与完整损失函数体系" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="595" width="1600" height="520" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="qam_flow" value="为什么需要 QAM？直接把 Q(s, a^1) 对多步 ODE 去噪过程做 BPTT 反向传播会导致梯度爆炸/数值病态！&#xa;QAM 通过随机最优控制 (SOC) 的精简伴随状态 (Lean Adjoint State)，将全局策略优化转化为稳定的单步局部向量场回归：" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;align=left;spacingLeft=15;" vertex="1" parent="qam_box">
+          <mxGeometry x="25" y="45" width="1550" height="65" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="qam_s1" value="Step A: 参考流前向轨迹采样&#xa;采样噪声 a^0 ~ N(0, I) [B, 30, d_a]&#xa;用冻结的参考 BC 速度场 f_beta 积分 (s: 0 -&gt; 1)&#xa;得到参考轨迹点 a^s 及终端干净动作块 a^1 [B, 30, d_a]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="qam_box">
+          <mxGeometry x="25" y="130" width="360" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="qam_s2" value="Step B: 终端伴随状态初始化 (s = 1)&#xa;将 a^1 输入 DIVL Critic Q_phi(s_t, a^1)&#xa;对动作求一阶梯度，计算终端引导信号:&#xa;g_tilde_1 = - grad_{a^1} [ Q_phi(s_t, a^1) / lambda ]&#xa;张量形状: [B, 30, d_a] (lambda 为温度正则系数)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="qam_box">
+          <mxGeometry x="420" y="130" width="375" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="qam_s3" value="Step C: 精简伴随状态反向传播 (s: 1 -&gt; 0)&#xa;沿参考轨迹反向求解精简伴随微分方程 (仅依赖稳定冻结的 f_beta，不依赖训练中的 f_theta!):&#xa;d g_tilde(s) = - grad_{a^s} [ 2*f_beta(a^s, s) - a^s / s ] * g_tilde(s) ds&#xa;得到任意中间时刻 s 的伴随向量 g_tilde(s): [B, 30, d_a]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="qam_box">
+          <mxGeometry x="830" y="130" width="400" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="qam_s4" value="Step D: 局部速度场回归更新&#xa;当前策略 f_theta 只需在中间时刻 s&#xa;逼近“参考速度场 - 伴随修正项”&#xa;完全无需跨时间步 BPTT！&#xa;人工接管帧则直接退化为标准 BC 流匹配损失" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="qam_box">
+          <mxGeometry x="1265" y="130" width="310" height="125" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_q1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;" edge="1" parent="qam_box" source="qam_s1" target="qam_s2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_q2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;" edge="1" parent="qam_box" source="qam_s2" target="qam_s3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_q3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;" edge="1" parent="qam_box" source="qam_s3" target="qam_s4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="loss_divl" value="损失函数 1 &amp; 2 — DIVL 价值与评论家损失:&#xa;1. 分布价值交叉熵损失 L_V(psi):&#xa;   L_V(psi) = - E_{(s_t, a_t)~D} [ sum_{c=1}^C m_c(Q_bar_phi(s_t, a_t)) * log p_psi(c | s_t) ]&#xa;2. 动作块评论家 TD 损失 L_Q(phi):&#xa;   y_t = R_chunk + gamma^{n*H} * Quantile_tau( p_psi(. | s_{t+n*H}) )   (离线 n-step, 在线 n=1)&#xa;   L_Q(phi) = E_D [ (Q_{phi_1}(s_t, a_t) - y_t)^2 + (Q_{phi_2}(s_t, a_t) - y_t)^2 ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="qam_box">
+          <mxGeometry x="25" y="280" width="765" height="215" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="loss_qam" value="损失函数 3 — QAM 策略提取 + 人工接管混合流匹配损失 L_Policy(theta):&#xa;1. 伴随匹配强化学习损失 (驱动策略向高 Q 值动作分布 pi_beta * exp(Q/lambda) 演进):&#xa;   L_QAM(theta) = E_{s_t, s in [0,1]} [ || ( f_theta(s_t, a^s, s) - f_beta(s_t, a^s, s) ) + sigma(s) * g_tilde(s) ||_2^2 ]&#xa;2. 人工接管帧 / 示范数据流匹配行为克隆损失:&#xa;   L_FM_BC(theta) = E_{(s_t, a_human), eps, s} [ || f_theta(s_t, a^s, s) - (a_human - eps) ||_2^2 ]&#xa;总策略损失: L_Policy(theta) = L_QAM(theta) + w_BC * L_FM_BC(theta)  -&gt; 16机群部署平均成功率高达 ~95%！" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="qam_box">
+          <mxGeometry x="815" y="280" width="760" height="215" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cl1" value="批次采样" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#6c8ebf;fontStyle=1;" edge="1" parent="1" source="fl_obs" target="lwd_enc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cl2" value="z_t [B, D]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#82b366;fontStyle=1;" edge="1" parent="1" source="lwd_enc" target="divl_v">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cl3" value="e_a [B, D_a]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#82b366;fontStyle=1;" edge="1" parent="1" source="lwd_pool" target="divl_q">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cl4" value="提供 grad_a Q_phi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#b85450;fontStyle=1;" edge="1" parent="1" source="divl_q" target="qam_s2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cl5" value="异步下发最新策略权重 pi_theta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#d79b00;fontStyle=1;" edge="1" parent="1" source="lwd_act" target="fl_hil">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,442 @@
+<mxfile host="app.diagrams.net" pages="6">
+  <diagram id="fig1" name="01 传统VLA痛点与MEM破局">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1120" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;图 1：为什么传统 VLA 搞不定 15 分钟长程任务？三大死胡同 vs MEM 双尺度记忆破局&lt;/b&gt;" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="核心矛盾：机器人既需要【秒级高帧率像素细节】应对遮挡与试错，又需要【15分钟级全局语义记忆】追踪进度，且必须满足 50Hz 实时控制延迟！" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="dead1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;[×] 路线 A：单帧无记忆 VLA（如原版 π0 / OpenVLA）&lt;/b&gt;&lt;br&gt;只看当前时刻单帧 o_t，相当于“只有 1 秒记忆的金鱼”：&lt;br&gt;• &lt;b&gt;自身遮挡致盲&lt;/b&gt;：手腕靠近筷子时挡住视线，最后几厘米瞎抓&lt;br&gt;• &lt;b&gt;容器/跨空间失忆&lt;/b&gt;：不记得黄油放进哪格抽屉（4选1仅 25%）&lt;br&gt;• &lt;b&gt;计时与计数丧失&lt;/b&gt;：擦玻璃不知擦了几秒、咖啡数不清舀了几勺&lt;br&gt;• &lt;b&gt;失败死循环&lt;/b&gt;：抓空后画面不变，无限重复一模一样的错误动作" vertex="1">
+          <mxGeometry height="255" width="510" x="40" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="dead2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;[×] 路线 B：把全量历史视频硬塞进 VLM 骨干&lt;/b&gt;&lt;br&gt;把过去 15 分钟拍到的多视角图像序列全部送入大模型：&lt;br&gt;• &lt;b&gt;Token 数量失控&lt;/b&gt;：3 相机 × 1Hz × 900秒 × 256 = &lt;b&gt;691,200 Token&lt;/b&gt;&lt;br&gt;• &lt;b&gt;算力平方爆炸&lt;/b&gt;：Transformer 自注意力 O(L²) 彻底撑爆显存&lt;br&gt;• &lt;b&gt;50Hz 闭环瘫痪&lt;/b&gt;：单步推理延迟飙升至数秒，机械臂僵硬失控&lt;br&gt;• &lt;b&gt;因果混淆陷阱&lt;/b&gt;：模仿学习极易偷懒照抄历史动作惯性而忽视视觉" vertex="1">
+          <mxGeometry height="255" width="510" x="605" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="dead3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;[×] 路线 C：无脑追加历史文本日志（Append-only Log）&lt;/b&gt;&lt;br&gt;把执行过的所有历史子任务按顺序拼成长字符串：&lt;br&gt;• &lt;b&gt;训练期全是顺畅路径&lt;/b&gt;：[1.开抽屉 → 2.拿黄油 → 3.关抽屉]&lt;br&gt;• &lt;b&gt;推理期重试导致污染&lt;/b&gt;：一旦拿黄油滑脱重试 4 次，日志变成&lt;br&gt;  [1.开抽屉, 2.拿黄油, 3.拿黄油, 4.拿黄油, 5.拿黄油...]&lt;br&gt;• &lt;b&gt;训练-推理分布偏移 (OOD)&lt;/b&gt;：未见过的重复文本直接诱发模型崩溃" vertex="1">
+          <mxGeometry height="255" width="510" x="1170" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="mem_core" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=17;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;[✓] MEM 破局方案：按“时间尺度 + 信息模态”解耦为【双尺度混合模态具身记忆】&lt;/b&gt;&lt;br&gt;像人类大厨做菜一样：最近几十秒靠“眼前的动态余像”，十几分钟前靠“脑海里不断擦写更新的精简便签本”！" vertex="1">
+          <mxGeometry height="105" width="1200" x="260" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="short_mem" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;◆ 尺度 1：短程密集视频 + 本体状态记忆（覆盖最近 5 ~ 54 秒）&lt;/b&gt;&lt;br&gt;• &lt;b&gt;载体&lt;/b&gt;：改造 SigLIP-400M 为&lt;b&gt;时空可分离因果视频编码器&lt;/b&gt; + 线性映射 K 个历史关节状态 Token&lt;br&gt;• &lt;b&gt;零额外下游开销&lt;/b&gt;：27层 ViT 内部每 4 层跨帧融合后，&lt;b&gt;末层果断丢弃过去 K-1 帧 Token&lt;/b&gt;！&lt;br&gt;  传给 Gemma3-4B 的视觉 Token 数与“单帧无记忆模型”&lt;b&gt;100% 相同&lt;/b&gt;（每相机恒为 256 个）&lt;br&gt;• &lt;b&gt;攻克难题&lt;/b&gt;：① 手臂遮挡前记住物体精确坐标；② 精准感知擦拭时长与舀勺次数；&lt;br&gt;  ③ &lt;b&gt;上下文当场纠错 (In-Context Adaptation)&lt;/b&gt;：看清上一秒抓空或拉门失败，下一秒当场换策略！" vertex="1">
+          <mxGeometry height="245" width="790" x="40" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="long_mem" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;◆ 尺度 2：长程压缩自然语言记忆 m_t（覆盖长达 15 分钟以上）&lt;/b&gt;&lt;br&gt;• &lt;b&gt;载体&lt;/b&gt;：由同一套 Gemma3-4B 骨干在子任务边界自回归生成&lt;b&gt;更新摘要 m_{t+1} 覆盖旧 m_t&lt;/b&gt;&lt;br&gt;• &lt;b&gt;主动压缩与遗忘&lt;/b&gt;：把“放了绿碗、蓝碗、黄碗”合并为「已将三个碗放入顶柜」，丢弃过期琐碎细节&lt;br&gt;• &lt;b&gt;抗重试分布偏移&lt;/b&gt;：失败重试时不重复堆砌指令，仅记录真实已达成的世界状态里程碑&lt;br&gt;• &lt;b&gt;攻克难题&lt;/b&gt;：跨越十几分钟记住“哪些配料已备齐、哪个抽屉找过是空的”，且文本长度全程保持&lt;br&gt;  &lt;b&gt;O(1) 常数级&lt;/b&gt;（仅几十个 Token），彻底告别长上下文退化！" vertex="1">
+          <mxGeometry height="245" width="790" x="890" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="pi1_link" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;★ 与 π1 (paper_zh.md 参考文献 [82]) 的一脉相承&lt;/b&gt;：&lt;br&gt;π1 完整继承了上述“短程 1Hz 6帧视觉滑窗 + 长程滚动覆盖与主动遗忘文本记忆”双尺度架构，并将 MEM 的自由叙述便签 m_t 进一步升级为结构化的&lt;br&gt;&lt;b&gt;【待办/已完成规划清单 Plan Section】 + 【任务相关物体状态档案 Object Dossier（如 fridge: both doors closed）】&lt;/b&gt;，将物理自主时程推向新高度！" vertex="1">
+          <mxGeometry height="120" width="1640" x="40" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="ed1" edge="1" parent="1" source="dead1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2;entryY=0.0;entryDx=0;entryDy=0;" target="mem_core" value="解决失忆与试错">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="295" y="465" />
+              <mxPoint x="500" y="465" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ed2" edge="1" parent="1" source="dead2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="mem_core" value="解决 O(L²) 延迟爆炸">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ed3" edge="1" parent="1" source="dead3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.8;entryY=0.0;entryDx=0;entryDy=0;" target="mem_core" value="解决重试分布偏移">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1425" y="465" />
+              <mxPoint x="1220" y="465" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="em1" edge="1" parent="1" source="mem_core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="short_mem" value="微观几何与动态 (秒级)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="640" />
+              <mxPoint x="435" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="em2" edge="1" parent="1" source="mem_core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="long_mem" value="宏观语义与里程碑 (分钟级)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1160" y="640" />
+              <mxPoint x="1285" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fig2" name="02 MEM整体架构与张量总览">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1320" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;图 2：π0.6-MEM 整体网络架构、高低频异步双循环与全链路张量形状总览&lt;/b&gt;" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="颜色图例：蓝 = 视觉/本体输入与 Gemma3-4B 骨干 ｜ 橙 = 低频高层记忆循环 (π_HL) ｜ 绿 = 高频 50Hz 连续动作专家 (π_LL) ｜ 紫 = 仅训练期 FAST ｜ 红 = 梯度隔离墙" vertex="1">
+          <mxGeometry height="54" width="1640" x="40" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="in_vid" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;① 短程多视角视频窗口 o_{t-K+1:t}&lt;/b&gt;&lt;br&gt;V 路相机 (V≤4)，滚动滑窗 K 帧&lt;br&gt;预训练 K=6 (1Hz, 5s) ｜ 微调 K≤18 (3s间隔, 54s)&lt;br&gt;输入形状：&lt;b&gt;[B, V, K, 448, 448, 3]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="140" width="500" x="40" y="192" as="geometry" />
+        </mxCell>
+        <mxCell id="in_txt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;② 全局指令 g + 文本记忆 m_t (+ 子任务 l_t)&lt;/b&gt;&lt;br&gt;g：「清理厨房」 ｜ m_t：「已收好3个碗，左抽屉为空」&lt;br&gt;l_t：「拿起水池里的盘子」（供底层动作模式使用）&lt;br&gt;分词嵌入：&lt;b&gt;[B, L_cond, 2560]&lt;/b&gt;（长度恒定 O(1)）" vertex="1">
+          <mxGeometry height="140" width="500" x="610" y="192" as="geometry" />
+        </mxCell>
+        <mxCell id="in_st" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;③ 短程本体感知状态历史 q_{t-K+1:t}&lt;/b&gt;&lt;br&gt;过去 K 步关节角度 + 夹爪开合度（右侧补零至 D_s）&lt;br&gt;原始状态 &lt;b&gt;[B, K, D_s]&lt;/b&gt; → Linear(D_s → 2560)&lt;br&gt;连续状态 Token：&lt;b&gt;[B, K, 2560]&lt;/b&gt;（不转文字省Token）" vertex="1">
+          <mxGeometry height="140" width="500" x="1180" y="192" as="geometry" />
+        </mxCell>
+        <mxCell id="vid_enc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;时空可分离因果视频编码器 (SigLIP-400M)&lt;/b&gt;&lt;br&gt;27 层 ViT：每 4 层插入同位置跨帧因果时间注意力&lt;br&gt;&lt;b&gt;末层丢弃过去 K-1 帧 → 仅保留当前帧 t 特征！&lt;/b&gt;&lt;br&gt;2×2 池化 + 投影：&lt;b&gt;[B, 256·V, 2560]&lt;/b&gt; (V=3 即 768)" vertex="1">
+          <mxGeometry height="150" width="500" x="40" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="backbone" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Gemma3-4B 统一多模态骨干网络（34 层 Transformer, d=2560, GQA 8Q/4KV, head_dim=256）&lt;/b&gt;&lt;br&gt;前缀序列拼接：[当前融合视觉 256·V] + [文本条件 L_cond] + [历史状态 K] → &lt;b&gt;前缀 [B, N_prefix, 2560]&lt;/b&gt;&lt;br&gt;&lt;b&gt;一套骨干权重分时承担双角色&lt;/b&gt;：子任务边界低频运行 &lt;b&gt;π_HL&lt;/b&gt; 重写文本记忆；控制期高频导出前缀 KV 驱动 &lt;b&gt;π_LL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="150" width="1070" x="610" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="pi_hl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;低频高层循环 π_HL（子任务边界 / ~0.25–1 Hz）&lt;/b&gt;&lt;br&gt;因果自回归解码文本 → Logits &lt;b&gt;[B, L_hl, Vocab]&lt;/b&gt;&lt;br&gt;输出 ① 新长程记忆 &lt;b&gt;m_{t+1}&lt;/b&gt;（摘要合并+主动遗忘）&lt;br&gt;输出 ② 下一步子任务指令 &lt;b&gt;l_{t+1}&lt;/b&gt;（交给底层执行）" vertex="1">
+          <mxGeometry height="160" width="500" x="40" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_wall" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;干净前缀 KV 缓存导出 + 知识隔离墙&lt;/b&gt;&lt;br&gt;切掉训练期 FAST 词元槽位，导出 34 层前缀键值：&lt;br&gt;&lt;b&gt;K_cache, V_cache ∈ [34, B, N_prefix, 4, 256]&lt;/b&gt;&lt;br&gt;&lt;b&gt;stop_gradient(KV)&lt;/b&gt;：阻断动作专家梯度回传 VLM" vertex="1">
+          <mxGeometry height="160" width="500" x="610" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="fast_aux" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3eaf8;strokeColor=#8e5ea2;fontColor=#172b4d;dashed=1;dashPattern=8 6;strokeWidth=2;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;训练专用辅助头：FAST 离散动作预测&lt;/b&gt;&lt;br&gt;真实动作块经 DCT+BPE 编码 → &lt;b&gt;[B, F]&lt;/b&gt; 离散词元&lt;br&gt;交叉熵损失 &lt;b&gt;L_FAST-CE&lt;/b&gt; 温和塑造 VLM 物理控制表征&lt;br&gt;&lt;b&gt;推理部署阶段完全跳过，零延迟开销！&lt;/b&gt;" vertex="1">
+          <mxGeometry height="160" width="500" x="1180" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="noisy_in" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;流匹配带噪动作输入 A_t^τ&lt;/b&gt;&lt;br&gt;A_t^τ = τ·A_t + (1-τ)·ε，ε ~ N(0,I)，τ ~ Beta(1.5, 1)&lt;br&gt;动作块 &lt;b&gt;[B, 50, D_a]&lt;/b&gt; → Linear(D_a → 1024)&lt;br&gt;专家输入 &lt;b&gt;[B, 50, 1024]&lt;/b&gt; + τ 调制每层 AdaRMSNorm" vertex="1">
+          <mxGeometry height="165" width="500" x="40" y="868" as="geometry" />
+        </mxCell>
+        <mxCell id="expert" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;高频底层策略 π_LL：860M 动作专家 (34层, d=1024)&lt;/b&gt;&lt;br&gt;每层跨注意力读前缀 KV + 50 步动作全双向自注意力&lt;br&gt;专家隐藏态 &lt;b&gt;[B, 50, 1024]&lt;/b&gt; → Linear(1024 → D_a)&lt;br&gt;输出预测去噪速度向量场 &lt;b&gt;v_θ ∈ [B, 50, D_a]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="165" width="500" x="610" y="868" as="geometry" />
+        </mxCell>
+        <mxCell id="ode_rtc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;10 步欧拉积分与 50Hz 实时分块执行 (RTC)&lt;/b&gt;&lt;br&gt;推理期复用同一份前缀 KV，从高斯噪声积分 10 步 (δ=0.1)&lt;br&gt;反归一化输出未来 1 秒动作块：&lt;b&gt;Â_t ∈ [B, 50, D_a]&lt;/b&gt;&lt;br&gt;异步实时动作分块 (RTC) 丝滑衔接机械臂与底盘控制" vertex="1">
+          <mxGeometry height="165" width="500" x="1180" y="868" as="geometry" />
+        </mxCell>
+        <mxCell id="num_ex" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;★ 一眼算清具体数值例子（以双臂移动机器人 V=3 路相机、预训练 K=6 帧、文本条件 L_cond=80、对齐自由度 D_s=D_a=18、动作块 H=50 步为例）：&lt;/b&gt;&lt;br&gt;1. &lt;b&gt;视频编码器压缩比&lt;/b&gt;：原始输入 3 × 6 × 448 × 448 × 3 ≈ 1084 万像素值 → ViT 内部 18 × 1024 = 18,432 个 Patch → 末层丢弃历史帧剩 3 × 1024 = 3,072 → 2×2 池化后仅 &lt;b&gt;768 个视觉 Token&lt;/b&gt;！&lt;br&gt;2. &lt;b&gt;Gemma3-4B 前缀总长度&lt;/b&gt;：N_prefix = 768 (视觉) + 80 (指令g+记忆m_t+子任务l_t) + 6 (历史关节状态) = 854 个 Token → 导出的 34 层 KV 缓存形状为 &lt;b&gt;[34, B, 854, 4, 256]&lt;/b&gt;。&lt;br&gt;3. &lt;b&gt;推理延迟为何极低&lt;/b&gt;：每次生成 1 秒（50 步）动作块时，4B 骨干只需前向计算 &lt;b&gt;1 次&lt;/b&gt; 854 个前缀 Token；随后 10 步欧拉积分仅在轻量的 &lt;b&gt;860M 专家&lt;/b&gt; 上跑 &lt;b&gt;50 个动作 Token&lt;/b&gt;，轻松满足 50Hz 实时闭环！" vertex="1">
+          <mxGeometry height="190" width="1640" x="40" y="1088" as="geometry" />
+        </mxCell>
+        <mxCell id="ev1" edge="1" parent="1" source="in_vid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="vid_enc" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ev2" edge="1" parent="1" source="vid_enc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="backbone" value="[B, 256V, 2560]">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="et1" edge="1" parent="1" source="in_txt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2336;entryY=0.0;entryDx=0;entryDy=0;" target="backbone" value="[B, L_cond, 2560]">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="es1" edge="1" parent="1" source="in_st" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.7664;entryY=0.0;entryDx=0;entryDy=0;" target="backbone" value="[B, K, 2560]">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb_hl" edge="1" parent="1" source="backbone" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.1308;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="pi_hl" value="低频高层解码">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="586" />
+              <mxPoint x="290" y="586" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eb_kv" edge="1" parent="1" source="backbone" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.2336;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="kv_wall" value="导出前缀 KV">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb_fast" edge="1" parent="1" source="backbone" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.7664;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="fast_aux" value="仅训练期计算">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ehl_back" edge="1" parent="1" source="pi_hl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="in_txt" value="m_{t+1} 覆盖旧 m_t, 更新 l_{t+1}">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="18" y="708" />
+              <mxPoint x="18" y="167" />
+              <mxPoint x="860" y="167" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ena" edge="1" parent="1" source="noisy_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="expert" value="[B, 50, 1024]">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ekv" edge="1" parent="1" source="kv_wall" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="expert" value="Cross-Attn (梯度截断)">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eode" edge="1" parent="1" source="expert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="ode_rtc" value="v_θ [B, 50, D_a]">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fig3" name="03 时空可分离因果视频编码器">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1280" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;图 3：MEM 短程视觉记忆 —— 时空可分离因果视频编码器 (SigLIP-400M) 七步张量变形图&lt;/b&gt;" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="三大工程奇迹：① 新增可学习参数为 0（100% 复用预训练 SigLIP 权重） ｜ ② 注意力复杂度从 O(K²N²) 暴降 18 倍 ｜ ③ 输出给 LLM 的 Token 数与单帧模型完全一致" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="st1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Step 1：多视角滑窗视频帧采样&lt;/b&gt;&lt;br&gt;V 路相机 (≤4)，时间窗口 K 帧 (t-K+1 ... t)&lt;br&gt;预训练 K=6 (Δt=1s) ｜ 后训练 K≤18 (Δt=3s=54s)&lt;br&gt;张量：&lt;b&gt;[B, V, K, 448, 448, 3]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="145" width="500" x="40" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="st2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Step 2：合并相机与 14×14 Patchify 卷积&lt;/b&gt;&lt;br&gt;合并 B·V；每帧 448/14 = 32 → &lt;b&gt;32×32 = 1024 块&lt;/b&gt;&lt;br&gt;Conv2d(3 → 1152, kernel=14, stride=14)&lt;br&gt;张量：&lt;b&gt;[B·V, K, 1024, 1152]&lt;/b&gt; (N=1024)" vertex="1">
+          <mxGeometry height="145" width="500" x="610" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="st3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Step 3：叠加 2D 空间 + 固定正弦时间编码&lt;/b&gt;&lt;br&gt;+ 预训练空间位置编码 &lt;b&gt;E_spat [1, 1, 1024, 1152]&lt;/b&gt;&lt;br&gt;+ 固定正弦时间位置编码 &lt;b&gt;E_temp [1, K, 1, 1152]&lt;/b&gt;&lt;br&gt;输出 z^0：&lt;b&gt;[B·V, K, 1024, 1152]&lt;/b&gt; (0 新增参数!)" vertex="1">
+          <mxGeometry height="145" width="500" x="1180" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="st4a" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;Step 4a：常规空间层（共 21 层，层号 l ∉ {4, 8, 12, 16, 20, 24}）&lt;/b&gt;&lt;br&gt;• &lt;b&gt;维度重排&lt;/b&gt;：把时间 K 并入 Batch → &lt;b&gt;[B·V·K, 1024, 1152]&lt;/b&gt; (16 Heads, head_dim=72)&lt;br&gt;• &lt;b&gt;注意力范围&lt;/b&gt;：每帧内部的 1024 个空间 Patch 做&lt;b&gt;双向全图自注意力&lt;/b&gt; (Space-only)：&lt;br&gt;  α_space(S={1..1024}, T=∅)，不同时间步的帧在此层互不通信&lt;br&gt;• &lt;b&gt;单层计算复杂度&lt;/b&gt;：&lt;b&gt;O(K · N²)&lt;/b&gt;；过完 FFN 后还原为 &lt;b&gt;[B·V, K, 1024, 1152]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="220" width="770" x="40" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="st4b" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;Step 4b：每第 4 层（共 6 层，层号 l ∈ {4, 8, 12, 16, 20, 24}）时空可分离层&lt;/b&gt;&lt;br&gt;• &lt;b&gt;① 同位置跨时间因果注意力&lt;/b&gt;：把空间 1024 并入 Batch → &lt;b&gt;[B·V·1024, K, 1152]&lt;/b&gt;&lt;br&gt;  &lt;b&gt;直接复用该层原有的 RMSNorm 与 W_Q, W_K, W_V 权重（0 新参数）&lt;/b&gt;！同一网格位置 p 在&lt;br&gt;  K 帧间施加 &lt;b&gt;K×K 下三角因果掩码&lt;/b&gt; (帧 t 只能看 t' ≤ t)，复杂度仅 &lt;b&gt;O(N · K²)&lt;/b&gt;&lt;br&gt;• &lt;b&gt;② 帧内双向空间注意力&lt;/b&gt;：重排回 &lt;b&gt;[B·V·K, 1024, 1152]&lt;/b&gt; 做全图空间注意力 + MLP&lt;br&gt;• &lt;b&gt;数学复合公式&lt;/b&gt;：&lt;b&gt;z^l = MLP( α_space [ α_causal_time [ z^{l-1} ] ] )&lt;/b&gt;" vertex="1">
+          <mxGeometry height="220" width="770" x="910" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="st5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Step 5：末层丢弃全部历史帧 Token（核心!）&lt;/b&gt;&lt;br&gt;经过 6 轮跨帧因果融合，前 K-1 帧运动/遮挡信息&lt;br&gt;已全部浓缩进当前时刻第 K 帧 z^27[:, -1, :, :]：&lt;br&gt;&lt;b&gt;[B·V, K, 1024, 1152] → [B·V, 1024, 1152]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="155" width="500" x="40" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="st6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Step 6：Gemma3 多模态 2×2 空间平均池化&lt;/b&gt;&lt;br&gt;将 1024 个 Patch 还原为 2D 网格 [B·V, 32, 32, 1152]&lt;br&gt;AvgPool2d(kernel=2, stride=2) 缩至 16×16：&lt;br&gt;&lt;b&gt;[B·V, 16, 16, 1152] → [B·V, 256, 1152]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="155" width="500" x="610" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="st7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Step 7：多模态线性投影 + 多视角序列拼接&lt;/b&gt;&lt;br&gt;Linear(1152 → 2560) 对齐 Gemma3-4B 隐藏维&lt;br&gt;拆回相机维 [B, V, 256, 2560] 并拼接所有视角：&lt;br&gt;&lt;b&gt;最终视觉输出：[B, 256·V, 2560]&lt;/b&gt; (V=3 为 768)" vertex="1">
+          <mxGeometry height="155" width="500" x="1180" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="qa_vid" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;★ 三个直击灵魂的追问 —— 彻底搞懂为什么这么设计：&lt;/b&gt;&lt;br&gt;1. &lt;b&gt;问：时间注意力只在“同一个空间 Patch 坐标 p”上跨帧看（不跨空间位置看），那物体从画面左边移到右边怎么办？还能追踪到吗？&lt;/b&gt;&lt;br&gt;   &lt;b&gt;答：完全能！&lt;/b&gt; 因为第 4 层做完同位置跨时间注意力后，第 5、6、7 层紧接着做&lt;b&gt;全图 1024 个位置的双向空间注意力&lt;/b&gt;，把左边的运动特征广播到全图；到了第 8 层再跨时间看、&lt;br&gt;   第 9~11 层再全图空间扩散……&lt;b&gt;6 次时间 × 27 次空间的交替接力&lt;/b&gt;，等效感受野早已覆盖全图任意大跨度运动，却省掉了 94% 的冗余交叉内积！&lt;br&gt;2. &lt;b&gt;问：为什么要加“下三角因果时间掩码”（让旧帧看不到新帧），既然历史 K 帧都已经拍下来了，双向互看不好吗？&lt;/b&gt;&lt;br&gt;   &lt;b&gt;答：两重妙用！&lt;/b&gt; 第一，因果掩码保证历史帧的早期层特征在流式滚动推理时具有严格的时间因果性；第二，由于最终&lt;b&gt;只保留最后一帧 t（吸收端）送给大模型&lt;/b&gt;，单向因果流&lt;br&gt;   天然把过去 K-1 帧的信息单向“漏斗式”汇集浓缩进当前帧 t 的 Token 里！&lt;br&gt;3. &lt;b&gt;问：为什么预训练只用 K=6 帧 (5秒)，微调时直接拉长到 K=18 帧 (54秒) 也不会崩？&lt;/b&gt;&lt;br&gt;   &lt;b&gt;答：&lt;/b&gt; 因为时间位置编码采用平滑的&lt;b&gt;固定正弦波编码&lt;/b&gt;，且时间注意力复用空间 QKV 投影无过拟合的固定帧槽位参数，因此天然支持测试/微调时的时间窗口外推！" vertex="1">
+          <mxGeometry height="335" width="1640" x="40" y="905" as="geometry" />
+        </mxCell>
+        <mxCell id="es12" edge="1" parent="1" source="st1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="st2" value="折叠 B·V">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="es23" edge="1" parent="1" source="st2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="st3" value="注入时空坐标">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="es34" edge="1" parent="1" source="st3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="st4a" value="进入 27 层 SigLIP 主干">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1430" y="360" />
+              <mxPoint x="425" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="es4ab" edge="1" parent="1" source="st4a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="st4b" value="每 4 层交替一次">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="es45" edge="1" parent="1" source="st4b" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="st5" value="第 27 层输出 [B·V, K, 1024, 1152]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1295" y="652" />
+              <mxPoint x="290" y="652" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="es56" edge="1" parent="1" source="st5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="st6" value="仅留当前帧 t">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="es67" edge="1" parent="1" source="st6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="st7" value="[B·V, 256, 1152]">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fig4" name="04 序列拼接与分块注意力掩码">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1220" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;图 4：Gemma3-4B 骨干与 860M 动作专家的序列拼接、分块注意力掩码与 KV 裁剪机制&lt;/b&gt;" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="搞懂 VLA 代码实现最关键的一张图：5 类 Token 拼成什么顺序？每类 Token 允许看到谁（Mask=1）？为什么导出 KV 缓存时必须切掉块 D？" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="blk_a" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;块 A：融合视觉前缀&lt;/b&gt;&lt;br&gt;来自视频编码器当前帧&lt;br&gt;&lt;b&gt;[B, 256·V, 2560]&lt;/b&gt;&lt;br&gt;(Gemma3-4B 骨干处理)" vertex="1">
+          <mxGeometry height="145" width="304" x="40" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="blk_b" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;块 B：文本指令与记忆&lt;/b&gt;&lt;br&gt;指令 g + 记忆 m_t (+ l_t)&lt;br&gt;&lt;b&gt;[B, L_cond, 2560]&lt;/b&gt;&lt;br&gt;(Gemma3-4B 骨干处理)" vertex="1">
+          <mxGeometry height="145" width="304" x="374" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="blk_c" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;块 C：历史本体状态&lt;/b&gt;&lt;br&gt;q_{t-K+1:t} 线性映射&lt;br&gt;&lt;b&gt;[B, K, 2560]&lt;/b&gt;&lt;br&gt;(Gemma3-4B 骨干处理)" vertex="1">
+          <mxGeometry height="145" width="304" x="708" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="blk_d" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3eaf8;strokeColor=#8e5ea2;fontColor=#172b4d;dashed=1;dashPattern=8 6;strokeWidth=2;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;块 D：自回归目标 (训练)&lt;/b&gt;&lt;br&gt;m_{t+1}, l_{t+1} 或 FAST&lt;br&gt;&lt;b&gt;[B, L_ar, 2560]&lt;/b&gt;&lt;br&gt;(推理输出π_LL时跳过!)" vertex="1">
+          <mxGeometry height="145" width="304" x="1042" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="blk_e" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;块 E：带噪连续动作块&lt;/b&gt;&lt;br&gt;A_t^τ 经线性投影&lt;br&gt;&lt;b&gt;[B, 50, 1024]&lt;/b&gt;&lt;br&gt;(860M 动作专家处理!)" vertex="1">
+          <mxGeometry height="145" width="304" x="1376" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="mask_mat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;◆ 全局分块注意力可见性矩阵（行 = Query 发起方，列 = Key/Value 被看方）&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;Query = 块 A（视觉 256V）&lt;/b&gt;      → 看 [A: ✓ 视觉双向] ｜ [B: ×] [C: ×] [D: ×] [E: ×]&lt;br&gt;• &lt;b&gt;Query = 块 B（文本指令与记忆）&lt;/b&gt; → 看 [A: ✓ 全部视觉] ｜ [B: ◣ 因果下三角] ｜ [C, D, E: ×]&lt;br&gt;• &lt;b&gt;Query = 块 C（历史状态 K 步）&lt;/b&gt;  → 看 [A: ✓] [B: ✓] ｜ [C: ◣ 按时间因果/前缀可见] ｜ [D, E: ×]&lt;br&gt;  （注：块 A + 块 B + 块 C 合称 &lt;b&gt;多模态干净前缀 Prefix&lt;/b&gt;，总长度 N_prefix = 256·V + L_cond + K）&lt;br&gt;&lt;br&gt;• &lt;b&gt;Query = 块 D（自回归目标：高层记忆 m_{t+1}, l_{t+1} 或 底层训练期 FAST 离散动作词元）&lt;/b&gt;&lt;br&gt;  → 看 [A: ✓] [B: ✓] [C: ✓] ｜ &lt;b&gt;[D: ◣ 严格单向因果掩码 (预测下一词元)]&lt;/b&gt; ｜ [E: × 绝不可见]&lt;br&gt;&lt;br&gt;• &lt;b&gt;Query = 块 E（860M 动作专家：50 步带噪连续动作 Token A_t^τ）&lt;/b&gt;&lt;br&gt;  → 看 [A: ✓] [B: ✓] [C: ✓] ｜ &lt;b&gt;[D: × 严禁可见 / 已物理切除!]&lt;/b&gt; ｜ &lt;b&gt;[E: ✓ 50步全双向互看!]&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;★ 为什么块 E 对块 D 必须物理切除（×），而块 E 内部却是全双向（✓）？&lt;/b&gt;&lt;br&gt;1. 训练时块 D 装着&lt;b&gt;真实动作编码成的 FAST 词元&lt;/b&gt;——若动作专家能看见块 D，就会直接“作弊抄答案”，推理期没了&lt;br&gt;   FAST 词元立刻崩溃！因此导出前缀 KV 缓存时直接切片 KV[:, :, :N_prefix] 物理删掉块 D。&lt;br&gt;2. 块 E 的 50 个动作步代表未来 1 秒的整段轨迹，全双向注意力让第 1 步与第 50 步互相协调加速度，轨迹更丝滑。" vertex="1">
+          <mxGeometry height="480" width="860" x="40" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="gqa_bridge" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;◆ 隐藏维不同（2560 vs 1024），动作专家怎么跨注意力读 Gemma3-4B 的 KV 缓存？&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;秘密在于：两者层数相同（都是 34 层），且注意力头规格 100% 对齐！&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Gemma3-4B 骨干（第 l 层，共 34 层）&lt;/b&gt;：&lt;br&gt;  - 隐藏态宽度：d_vlm = 2560&lt;br&gt;  - Key / Value 投影：Linear(2560 → 4 × 256) （4 个 KV 头，单头维度 &lt;b&gt;256&lt;/b&gt;）&lt;br&gt;  - 裁剪块 D 后导出的单层前缀键值：&lt;b&gt;K_pre, V_pre ∈ [B, N_prefix, 4, 256]&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;860M 流匹配动作专家（第 l 层，共 34 层）&lt;/b&gt;：&lt;br&gt;  - 隐藏态宽度：d_exp = 1024（宽度仅骨干的 40%，参数量与算力大幅缩减）&lt;br&gt;  - Query 投影：Linear(1024 → 8 × 256) → &lt;b&gt;Q_act ∈ [B, 50, 8, 256]&lt;/b&gt;&lt;br&gt;  - 自身 KV 投影：Linear(1024 → 4 × 256) → &lt;b&gt;K_act, V_act ∈ [B, 50, 4, 256]&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;无缝拼接联合 GQA 注意力（Mixture-of-Transformers 机制）&lt;/b&gt;：&lt;br&gt;  1. 沿序列维拼接：K_all = Concat(stop_grad(K_pre), K_act) ∈ [B, N_prefix + 50, 4, 256]&lt;br&gt;  2. GQA 广播（4 KV 头 → 8 Q 头）：Q_act 与 K_all 在单头维度 256 上直接做点积！&lt;br&gt;  3. 加权求和得到 [B, 50, 8, 256] → Linear(2048 → 1024) 回到专家隐藏空间 [B, 50, 1024]。" vertex="1">
+          <mxGeometry height="480" width="740" x="940" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_reuse" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;★ 推理部署时的极致加速：一次前缀编码，十次流匹配复用（KV Cache Reuse）&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;每当需要生成一段新的 1 秒连续动作块（50 步 @ 50Hz）时&lt;/b&gt;：&lt;br&gt;  - &lt;b&gt;阶段 1（仅运行 1 次）&lt;/b&gt;：采集最新相机帧追加进滑窗 → 视频编码器提取 [B, 256V, 2560] → 与当前内存里的 (g, m_t, l_t) 和 K 个历史状态拼成&lt;br&gt;    N_prefix 个前缀 Token → 跑 &lt;b&gt;1 次&lt;/b&gt; Gemma3-4B 前向，产出 34 层 K_pre, V_pre ∈ [34, B, N_prefix, 4, 256] 锁入显存（&lt;b&gt;不解码任何文本或 FAST 词元！&lt;/b&gt;）。&lt;br&gt;  - &lt;b&gt;阶段 2（循环运行 10 次欧拉步，τ = 0.0 → 0.1 → ... → 0.9）&lt;/b&gt;：Gemma3-4B 完全休眠！只有 860M 动作专家带着短短 &lt;b&gt;50 个带噪动作 Token&lt;/b&gt; 读取锁定的&lt;br&gt;    K_pre, V_pre 跑 10 次轻量前向，毫秒级积分出平滑连续动作块 Â_t ∈ [B, 50, D_a]。&lt;br&gt;  - &lt;b&gt;阶段 3（低频异步触发 π_HL）&lt;/b&gt;：仅当子任务阶段推进时，才让 Gemma3-4B 在前缀后自回归吐出几十个词元更新 (m_{t+1}, l_{t+1}) 并覆盖旧记忆字符串。" vertex="1">
+          <mxGeometry height="280" width="1640" x="40" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="em_a" edge="1" parent="1" source="blk_a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.177;entryY=0.0;entryDx=0;entryDy=0;" target="mask_mat" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="em_b" edge="1" parent="1" source="blk_b" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.565;entryY=0.0;entryDx=0;entryDy=0;" target="mask_mat" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="em_c" edge="1" parent="1" source="blk_c" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.953;entryY=0.0;entryDx=0;entryDy=0;" target="mask_mat" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="em_d" edge="1" parent="1" source="blk_d" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.343;entryY=0.0;entryDx=0;entryDy=0;" target="gqa_bridge" value="裁剪丢弃块 D">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="em_e" edge="1" parent="1" source="blk_e" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.795;entryY=0.0;entryDx=0;entryDy=0;" target="gqa_bridge" value="50步专家序列">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fig5" name="05 三大损失计算与梯度流向">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1240" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;图 5：MEM 混合损失函数计算公式与知识隔离（Knowledge Insulation）正反向梯度流向图&lt;/b&gt;" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="总目标：L_total = L_HL-CE + L_FAST-CE + λ · L_CFM （配合互联网图文/视频 VLM 数据联合训练）｜ 实线 = 前向数据流，虚线 = 反向梯度更新路径" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="m_vid" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;参数组 1：时空视频编码器 + 状态投影&lt;/b&gt;&lt;br&gt;SigLIP-400M (27层) + Linear(D_s→2560)&lt;br&gt;职责：从 K 帧多视角视频与状态中提取&lt;br&gt;抗遮挡、知时长的时空紧凑表征" vertex="1">
+          <mxGeometry height="140" width="500" x="40" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="m_vlm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;参数组 2：Gemma3-4B 多模态语言骨干&lt;/b&gt;&lt;br&gt;34 层 Transformer (4B 参数, d=2560)&lt;br&gt;职责：理解复杂指令、归纳更新长程便签 m_t、&lt;br&gt;规划子任务 l_{t+1}、提供深层语义 KV 缓存" vertex="1">
+          <mxGeometry height="140" width="500" x="610" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="m_exp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;参数组 3：860M 流匹配连续动作专家&lt;/b&gt;&lt;br&gt;34 层 Transformer (860M 参数, d=1024)&lt;br&gt;含动作进出线性层与流时间步 AdaRMSNorm&lt;br&gt;职责：高频拟合连续动作去噪速度向量场 v_θ" vertex="1">
+          <mxGeometry height="140" width="500" x="1180" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="sg_wall" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;【隔离墙】知识隔离：stop_gradient(KV_prefix)&lt;/b&gt;&lt;br&gt;前向放行：34 层前缀 KV 缓存无损传给动作专家&lt;br&gt;&lt;b&gt;反向熔断：∂L_CFM / ∂θ_VLM ≡ 0（梯度在此清零！）&lt;/b&gt;" vertex="1">
+          <mxGeometry height="125" width="480" x="910" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="card_l1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;损失 ①：高层记忆与子任务交叉熵 L_HL-CE&lt;/b&gt;&lt;br&gt;• &lt;b&gt;适用样本&lt;/b&gt;：高层记忆更新样本 (+ 通用 VLM 图文视频)&lt;br&gt;• &lt;b&gt;目标标签&lt;/b&gt;：拼接词元 y = [m_{t+1} ; l_{t+1} ; &amp;lt;EOS&amp;gt;]&lt;br&gt;• &lt;b&gt;计算过程&lt;/b&gt;：&lt;br&gt;  1. 骨干输出目标段隐藏态 [B, L_hl, 2560]&lt;br&gt;  2. 词表头 Linear(2560 → Vocab) + Softmax&lt;br&gt;  3. 逐词元交叉熵：&lt;br&gt;     &lt;b&gt;L_HL-CE = - ∑_{i=1}^{L_hl} log P_θ(y_i | prefix, y_{&amp;lt;i})&lt;/b&gt;&lt;br&gt;• &lt;b&gt;梯度作用&lt;/b&gt;：教会模型总结长程进度、主动遗忘废话、&lt;br&gt;  精准切换下一步子任务，并保住通用多模态常识！" vertex="1">
+          <mxGeometry height="330" width="500" x="40" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="card_l2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3eaf8;strokeColor=#8e5ea2;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;损失 ②：离散动作交叉熵 L_FAST-CE（仅训练）&lt;/b&gt;&lt;br&gt;• &lt;b&gt;适用样本&lt;/b&gt;：所有机器人动作轨迹样本&lt;br&gt;• &lt;b&gt;目标标签&lt;/b&gt;：真值动作块 A_t [B,50,D_a] 经 &lt;b&gt;DCT 频域&lt;/b&gt;&lt;br&gt;  &lt;b&gt;变换 + 量化 + BPE&lt;/b&gt; 压缩成的离散词元 c_{1:F}&lt;br&gt;• &lt;b&gt;计算过程&lt;/b&gt;：&lt;br&gt;  1. 骨干块 D 输出 [B, F, 2560] → FAST 分类头&lt;br&gt;  2. 带有效长度掩码 M_j 计算自回归交叉熵：&lt;br&gt;     &lt;b&gt;L_FAST-CE = - ∑_{j=1}^F M_j · log P_θ(c_j | prefix, c_{&amp;lt;j})&lt;/b&gt;&lt;br&gt;• &lt;b&gt;梯度作用&lt;/b&gt;：代替被阻断的流匹配梯度，用与语言同构的&lt;br&gt;  离散分类目标&lt;b&gt;安全、快速地训练视觉与 VLM 物理表征&lt;/b&gt;！" vertex="1">
+          <mxGeometry height="330" width="500" x="610" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="card_l3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;损失 ③：连续动作条件流匹配损失 L_CFM&lt;/b&gt;&lt;br&gt;• &lt;b&gt;采样与加噪构造&lt;/b&gt;：&lt;br&gt;  1. 时间步：&lt;b&gt;τ ~ Beta(1.5, 1.0) ∈ [0, 1]&lt;/b&gt;（偏向低τ高噪端）&lt;br&gt;  2. 高斯噪声：&lt;b&gt;ε ~ N(0, I) ∈ [B, 50, D_a]&lt;/b&gt;&lt;br&gt;  3. 线性插值轨迹：&lt;b&gt;A_t^τ = τ · A_t + (1 - τ) · ε&lt;/b&gt;&lt;br&gt;  4. 目标速度向量场：&lt;b&gt;u_t = ε - A_t&lt;/b&gt;&lt;br&gt;• &lt;b&gt;带有效自由度掩码 d_mask 的均方误差 (MSE)&lt;/b&gt;：&lt;br&gt;  &lt;b&gt;L_CFM = E_{τ,ε} [ || d_mask ⊙ (v_θ(A_t^τ, τ) - (ε - A_t)) ||² ]&lt;/b&gt;&lt;br&gt;• &lt;b&gt;梯度作用&lt;/b&gt;：&lt;b&gt;100% 专供 860M 动作专家&lt;/b&gt;，练出毫秒级&lt;br&gt;  高精度、多峰平滑的连续机器人关节控制轨迹！" vertex="1">
+          <mxGeometry height="330" width="500" x="1180" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="loss_why" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;★ 深度拆解：为什么不直接把 L_CFM 的梯度传回 Gemma3-4B，非要绕一圈“Stop-Gradient + FAST 离散损失”？&lt;/b&gt;&lt;br&gt;1. &lt;b&gt;保护预训练语义智商与记忆写作能力&lt;/b&gt;：流匹配在随机连续噪声 A_t^τ 上算 L2 回归梯度，方差极大且与离散词元嵌入空间剧烈冲突；如果不加 stop_gradient，&lt;br&gt;   训练几万步后 Gemma3-4B 的指令遵循能力和写长程便签 m_{t+1} 的语言逻辑就会严重退化（灾变性遗忘）。&lt;br&gt;2. &lt;b&gt;训练提速且推理零负担&lt;/b&gt;：加上 L_FAST-CE 后，VLM 骨干用自己最擅长的交叉熵飞速学会“看图识动作趋势”，而 860M 专家专心把动作打磨平滑；到了真实机器人推理时，&lt;br&gt;   &lt;b&gt;根本不用自回归生成慢吞吞的 FAST 词元&lt;/b&gt;（在 4090 上自回归解码 FAST 要 ~750ms），直接用动作专家 10 步并行去噪，&lt;b&gt;既享有了离散训练的高泛化，又拿到了流匹配的极速连续控制&lt;/b&gt;！" vertex="1">
+          <mxGeometry height="235" width="1640" x="40" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="ef_12" edge="1" parent="1" source="m_vid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.38;exitDx=0;exitDy=0;entryX=0.0;entryY=0.38;entryDx=0;entryDy=0;" target="m_vlm" value="前向特征">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb_21" edge="1" parent="1" source="m_vlm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.0;exitY=0.68;exitDx=0;exitDy=0;entryX=1.0;entryY=0.68;entryDx=0;entryDy=0;" target="m_vid" value="CE 梯度回传">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ef_vlm_sg" edge="1" parent="1" source="m_vlm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.82;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2292;entryY=0.0;entryDx=0;entryDy=0;" target="sg_wall" value="导出 KV_prefix">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ef_sg_exp" edge="1" parent="1" source="sg_wall" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.7708;exitY=0.0;exitDx=0;exitDy=0;entryX=0.2;entryY=1.0;entryDx=0;entryDy=0;" target="m_exp" value="KV_detached (仅前向)">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="el1_bwd" edge="1" parent="1" source="card_l1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.14;entryY=1.0;entryDx=0;entryDy=0;" target="m_vlm" value="L_HL-CE 梯度回传">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="447" />
+              <mxPoint x="680" y="447" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="el2_bwd" edge="1" parent="1" source="card_l2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.38;exitY=0.0;exitDx=0;exitDy=0;entryX=0.38;entryY=1.0;entryDx=0;entryDy=0;" target="m_vlm" value="L_FAST-CE 梯度回传">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="el3_bwd" edge="1" parent="1" source="card_l3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.72;exitY=0.0;exitDx=0;exitDy=0;entryX=0.72;entryY=1.0;entryDx=0;entryDy=0;" target="m_exp" value="L_CFM 仅更新动作专家">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="fig6" name="06 数据预处理与记忆合成管线">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1320" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;图 6：MEM 多模态数据预处理、离线大模型 Scratchpad 记忆合成与纠错数据构造管线&lt;/b&gt;" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="解决核心疑问：原始遥操作录像里只有画面和关节角，训练用的长程文本记忆 m_t 是怎么造出来的？失败重试与纠错恢复数据怎么处理才不会分布偏移？" vertex="1">
+          <mxGeometry height="56" width="1640" x="40" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="raw_ep" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;" value="&lt;b&gt;原始多机器人长程演示与人类干预轨迹库 (Raw Demonstrations + Human-in-the-Loop Corrections)&lt;/b&gt;&lt;br&gt;包含：多视角相机流 (30/50Hz)、关节与夹爪状态流 (50Hz)、分段子任务标注序列 l_{1:M} 及每段成败/重试标签" vertex="1">
+          <mxGeometry height="90" width="1100" x="310" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="colA1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;管线 A（视觉与状态）：多尺度滑窗回溯采样&lt;/b&gt;&lt;br&gt;• 从时刻 t 按固定间隔 Δt 向过去抽取 K 帧：&lt;br&gt;  - &lt;b&gt;预训练&lt;/b&gt;：K=6 帧，Δt=1s（覆盖最近 5 秒）&lt;br&gt;  - &lt;b&gt;后训练&lt;/b&gt;：K=18 帧，Δt=3s（扩展覆盖 &lt;b&gt;54 秒&lt;/b&gt;！）&lt;br&gt;• &lt;b&gt;起点边界填充&lt;/b&gt;：若 t &amp;lt; (K-1)Δt，复制首帧 o_0 填充&lt;br&gt;• 严格对齐同样 K 个时间戳的关节本体状态 q_{t-K+1:t}" vertex="1">
+          <mxGeometry height="180" width="500" x="40" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="colB1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;管线 B（连续与离散动作）：未来动作块切片&lt;/b&gt;&lt;br&gt;• 从当前步 t 按 50Hz 向未来截取 &lt;b&gt;H=50 步（1.0 秒）&lt;/b&gt;&lt;br&gt;  构成真值动作块 A_t = [a_t, a_{t+1}, ..., a_{t+49}]&lt;br&gt;• 回合末尾不足 50 步时复制末帧静止动作填充&lt;br&gt;• &lt;b&gt;跨具身零填充&lt;/b&gt;：不同自由度机械臂统一在末尾补 0&lt;br&gt;  对齐至最大维度 D_a，并记录有效掩码 d_mask" vertex="1">
+          <mxGeometry height="180" width="500" x="610" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="colC1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;管线 C（长程文本记忆）：子任务与成败提取&lt;/b&gt;&lt;br&gt;• 将 15 分钟长轨迹按语义事件切分为子任务序列：&lt;br&gt;  如 l_1=拿绿碗进柜, l_2=拿蓝碗进柜, l_3=开左抽屉…&lt;br&gt;• 结合夹爪状态与标注器打上&lt;b&gt;执行结果标记&lt;/b&gt;：&lt;br&gt;  [成功完成] / [抓空重试] / [人类接管纠正]&lt;br&gt;• 为每个子任务切换时刻构建记忆更新锚点" vertex="1">
+          <mxGeometry height="180" width="500" x="1180" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="colA2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;图像缩放增强 + 缺失相机掩码 + 状态归一化&lt;/b&gt;&lt;br&gt;• 统一缩放至 &lt;b&gt;448 × 448 × 3&lt;/b&gt;，像素归一化至 [-1, 1]&lt;br&gt;• 数据增强：随机颜色抖动、轻微裁剪/旋转防过拟合&lt;br&gt;• 少于 4 路相机的平台：空缺槽位填零图并置 cam_mask=0&lt;br&gt;• 本体状态按各平台 &lt;b&gt;1%~99% 分位数&lt;/b&gt; 归一化至 [-1, 1]" vertex="1">
+          <mxGeometry height="195" width="500" x="40" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="colB2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3eaf8;strokeColor=#8e5ea2;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;分位数归一化 + FAST 频域离散词元化&lt;/b&gt;&lt;br&gt;• &lt;b&gt;连续流匹配目标&lt;/b&gt;：按各关节 &lt;b&gt;1%~99% 分位数&lt;/b&gt; 抗异常值&lt;br&gt;  归一化到 [-1, 1]，输出 actions ∈ [50, D_a]&lt;br&gt;• &lt;b&gt;离散 FAST 目标&lt;/b&gt;：对归一化 [50, D_a] 沿时间维做&lt;br&gt;  &lt;b&gt;离散余弦变换 (DCT)&lt;/b&gt; 提取频域系数 → 标量量化 →&lt;br&gt;  &lt;b&gt;BPE 编码&lt;/b&gt;为紧凑整数词元序列 fast_tokens ∈ [F]" vertex="1">
+          <mxGeometry height="195" width="500" x="610" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="colC2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;离线 LLM 递归“失忆便签本 (Scratchpad)”合成&lt;/b&gt;&lt;br&gt;用原论文附录 Prompt 递归调用大模型生成 m_{t+1}：&lt;br&gt;• 「每做完一步子任务你就会失忆，只能靠这张便签记事。&lt;br&gt;  旧便签：{m_t}；刚执行：{l_t}。请写出新便签 {m_{t+1}}」&lt;br&gt;• &lt;b&gt;自动归纳合并&lt;/b&gt;：绿碗+蓝碗+黄碗进柜 → 「已放好3个碗」&lt;br&gt;• &lt;b&gt;主动遗忘&lt;/b&gt;：对后续步骤无用的颜色/临时坐标直接丢弃" vertex="1">
+          <mxGeometry height="195" width="500" x="1180" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="trick_vid" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;★ 核心数据技巧 1：短程视频保留【失败尝试 → 纠错成功】完整滑窗&lt;/b&gt;&lt;br&gt;• 在陌生桌面高度夹筷子、未知开门方向拉冰箱等任务中，专门采集&lt;b&gt;“首次尝试失败 + 随后调整成功”&lt;/b&gt;轨迹：&lt;br&gt;  例如 t-4s 往左拉冰箱门没拉动（失败） → t 时刻改抓右侧门把手拉开（成功）。&lt;br&gt;• 切片时让&lt;b&gt;失败过程完整落在 K 帧短程视频窗口 o_{t-K+1:t} 内&lt;/b&gt;，而在时刻 t 仅用修正后的成功动作算 Loss。&lt;br&gt;• &lt;b&gt;效果&lt;/b&gt;：模型学会通过视频记忆识别“刚才哪招行不通”，上线后无需微调即可&lt;b&gt;上下文当场换招&lt;/b&gt;！" vertex="1">
+          <mxGeometry height="205" width="780" x="40" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="trick_txt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;★ 核心数据技巧 2：长程文本记忆【状态化去重】，根除训练-推理分布偏移&lt;/b&gt;&lt;br&gt;• 如果某子任务失败重试了 3 次，离线生成 m_{t+1} 时&lt;b&gt;绝不把失败指令重复写进便签&lt;/b&gt;！&lt;br&gt;• 若失败未达成里程碑，m_{t+1} 维持真实已完成状态不变（或仅记录有效探索事实，如「左抽屉检查为空」）；&lt;br&gt;  只有当子任务真正成功完成时，才推进里程碑摘要。&lt;br&gt;• &lt;b&gt;效果&lt;/b&gt;：无论真机推理时中途失手重试多少次，文本记忆 m_t 永远干净简短，&lt;b&gt;100% 落在训练分布之内&lt;/b&gt;！" vertex="1">
+          <mxGeometry height="205" width="780" x="900" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="batch_out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;" value="&lt;b&gt;◆ 最终输出给训练器的标准化样本结构（与通用互联网图文/视频 VLM 数据混合采样 Co-training）：&lt;/b&gt;&lt;br&gt;• &lt;b&gt;模型输入 (Inputs)&lt;/b&gt;： images: [B, V, K, 448, 448, 3] ｜ cam_mask: [B, V] ｜ states: [B, K, D_s] ｜ text_cond(g, m_t, [l_t]): [B, L_cond]&lt;br&gt;• &lt;b&gt;高层监督目标 (π_HL Targets)&lt;/b&gt;： target_hl = [m_{t+1} ; l_{t+1} ; &amp;lt;EOS&amp;gt;] ∈ [B, L_hl]  —— 驱动交叉熵损失 &lt;b&gt;L_HL-CE&lt;/b&gt;&lt;br&gt;• &lt;b&gt;底层监督目标 (π_LL Targets)&lt;/b&gt;： ① 离散 fast_tokens ∈ [B, F] + fast_mask（驱动 &lt;b&gt;L_FAST-CE&lt;/b&gt;） ｜ ② 连续 actions ∈ [B, 50, D_a] + d_mask（驱动 &lt;b&gt;L_CFM&lt;/b&gt;）" vertex="1">
+          <mxGeometry height="215" width="1640" x="40" y="1065" as="geometry" />
+        </mxCell>
+        <mxCell id="er1" edge="1" parent="1" source="raw_ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="colA1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="288" />
+              <mxPoint x="290" y="288" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er2" edge="1" parent="1" source="raw_ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="colB1" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="er3" edge="1" parent="1" source="raw_ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="colC1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1190" y="288" />
+              <mxPoint x="1430" y="288" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ea12" edge="1" parent="1" source="colA1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="colA2" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb12" edge="1" parent="1" source="colB1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="colB2" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ec12" edge="1" parent="1" source="colC1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="colC2" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_a_tv" edge="1" parent="1" source="colA2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.3205;entryY=0.0;entryDx=0;entryDy=0;" target="trick_vid" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_b_bo" edge="1" parent="1" source="colB2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="batch_out" value="双路动作标签">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_c_tt" edge="1" parent="1" source="colC2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.6795;entryY=0.0;entryDx=0;entryDy=0;" target="trick_txt" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_tv_bo" edge="1" parent="1" source="trick_vid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2378;entryY=0.0;entryDx=0;entryDy=0;" target="batch_out" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e_tt_bo" edge="1" parent="1" source="trick_txt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.7622;entryY=0.0;entryDx=0;entryDy=0;" target="batch_out" value="">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

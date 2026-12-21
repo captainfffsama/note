@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1320" viewBox="0 0 1720 1320" content="&lt;mxfile host=&quot;app.diagrams.net&quot; pages=&quot;1&quot;&gt;
+  &lt;diagram id=&quot;fig2&quot; name=&quot;02 MEM整体架构与张量总览&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1100&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1720&quot; pageHeight=&quot;1320&quot; math=&quot;0&quot; shadow=&quot;0&quot; adaptiveColors=&quot;auto&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;图 2：π0.6-MEM 整体网络架构、高低频异步双循环与全链路张量形状总览&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sub&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;颜色图例：蓝 = 视觉/本体输入与 Gemma3-4B 骨干 ｜ 橙 = 低频高层记忆循环 (π_HL) ｜ 绿 = 高频 50Hz 连续动作专家 (π_LL) ｜ 紫 = 仅训练期 FAST ｜ 红 = 梯度隔离墙&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;54&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;88&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;in_vid&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;① 短程多视角视频窗口 o_{t-K+1:t}&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;V 路相机 (V≤4)，滚动滑窗 K 帧&amp;lt;br&amp;gt;预训练 K=6 (1Hz, 5s) ｜ 微调 K≤18 (3s间隔, 54s)&amp;lt;br&amp;gt;输入形状：&amp;lt;b&amp;gt;[B, V, K, 448, 448, 3]&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;140&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;192&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;in_txt&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;② 全局指令 g + 文本记忆 m_t (+ 子任务 l_t)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;g：「清理厨房」 ｜ m_t：「已收好3个碗，左抽屉为空」&amp;lt;br&amp;gt;l_t：「拿起水池里的盘子」（供底层动作模式使用）&amp;lt;br&amp;gt;分词嵌入：&amp;lt;b&amp;gt;[B, L_cond, 2560]&amp;lt;/b&amp;gt;（长度恒定 O(1)）&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;140&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;192&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;in_st&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;③ 短程本体感知状态历史 q_{t-K+1:t}&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;过去 K 步关节角度 + 夹爪开合度（右侧补零至 D_s）&amp;lt;br&amp;gt;原始状态 &amp;lt;b&amp;gt;[B, K, D_s]&amp;lt;/b&amp;gt; → Linear(D_s → 2560)&amp;lt;br&amp;gt;连续状态 Token：&amp;lt;b&amp;gt;[B, K, 2560]&amp;lt;/b&amp;gt;（不转文字省Token）&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;140&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;192&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;vid_enc&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;时空可分离因果视频编码器 (SigLIP-400M)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;27 层 ViT：每 4 层插入同位置跨帧因果时间注意力&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;末层丢弃过去 K-1 帧 → 仅保留当前帧 t 特征！&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;2×2 池化 + 投影：&amp;lt;b&amp;gt;[B, 256·V, 2560]&amp;lt;/b&amp;gt; (V=3 即 768)&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;150&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;400&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;backbone&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Gemma3-4B 统一多模态骨干网络（34 层 Transformer, d=2560, GQA 8Q/4KV, head_dim=256）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;前缀序列拼接：[当前融合视觉 256·V] + [文本条件 L_cond] + [历史状态 K] → &amp;lt;b&amp;gt;前缀 [B, N_prefix, 2560]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;一套骨干权重分时承担双角色&amp;lt;/b&amp;gt;：子任务边界低频运行 &amp;lt;b&amp;gt;π_HL&amp;lt;/b&amp;gt; 重写文本记忆；控制期高频导出前缀 KV 驱动 &amp;lt;b&amp;gt;π_LL&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;150&quot; width=&quot;1070&quot; x=&quot;610&quot; y=&quot;400&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;pi_hl&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;低频高层循环 π_HL（子任务边界 / ~0.25–1 Hz）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;因果自回归解码文本 → Logits &amp;lt;b&amp;gt;[B, L_hl, Vocab]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;输出 ① 新长程记忆 &amp;lt;b&amp;gt;m_{t+1}&amp;lt;/b&amp;gt;（摘要合并+主动遗忘）&amp;lt;br&amp;gt;输出 ② 下一步子任务指令 &amp;lt;b&amp;gt;l_{t+1}&amp;lt;/b&amp;gt;（交给底层执行）&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;160&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;628&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;kv_wall&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;干净前缀 KV 缓存导出 + 知识隔离墙&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;切掉训练期 FAST 词元槽位，导出 34 层前缀键值：&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;K_cache, V_cache ∈ [34, B, N_prefix, 4, 256]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;stop_gradient(KV)&amp;lt;/b&amp;gt;：阻断动作专家梯度回传 VLM&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;160&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;628&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;fast_aux&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f3eaf8;strokeColor=#8e5ea2;fontColor=#172b4d;dashed=1;dashPattern=8 6;strokeWidth=2;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;训练专用辅助头：FAST 离散动作预测&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;真实动作块经 DCT+BPE 编码 → &amp;lt;b&amp;gt;[B, F]&amp;lt;/b&amp;gt; 离散词元&amp;lt;br&amp;gt;交叉熵损失 &amp;lt;b&amp;gt;L_FAST-CE&amp;lt;/b&amp;gt; 温和塑造 VLM 物理控制表征&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;推理部署阶段完全跳过，零延迟开销！&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;160&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;628&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;noisy_in&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;流匹配带噪动作输入 A_t^τ&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;A_t^τ = τ·A_t + (1-τ)·ε，ε ~ N(0,I)，τ ~ Beta(1.5, 1)&amp;lt;br&amp;gt;动作块 &amp;lt;b&amp;gt;[B, 50, D_a]&amp;lt;/b&amp;gt; → Linear(D_a → 1024)&amp;lt;br&amp;gt;专家输入 &amp;lt;b&amp;gt;[B, 50, 1024]&amp;lt;/b&amp;gt; + τ 调制每层 AdaRMSNorm&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;165&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;868&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;expert&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;高频底层策略 π_LL：860M 动作专家 (34层, d=1024)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;每层跨注意力读前缀 KV + 50 步动作全双向自注意力&amp;lt;br&amp;gt;专家隐藏态 &amp;lt;b&amp;gt;[B, 50, 1024]&amp;lt;/b&amp;gt; → Linear(1024 → D_a)&amp;lt;br&amp;gt;输出预测去噪速度向量场 &amp;lt;b&amp;gt;v_θ ∈ [B, 50, D_a]&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;165&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;868&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ode_rtc&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;10 步欧拉积分与 50Hz 实时分块执行 (RTC)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;推理期复用同一份前缀 KV，从高斯噪声积分 10 步 (δ=0.1)&amp;lt;br&amp;gt;反归一化输出未来 1 秒动作块：&amp;lt;b&amp;gt;Â_t ∈ [B, 50, D_a]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;异步实时动作分块 (RTC) 丝滑衔接机械臂与底盘控制&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;165&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;868&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;num_ex&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;★ 一眼算清具体数值例子（以双臂移动机器人 V=3 路相机、预训练 K=6 帧、文本条件 L_cond=80、对齐自由度 D_s=D_a=18、动作块 H=50 步为例）：&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1. &amp;lt;b&amp;gt;视频编码器压缩比&amp;lt;/b&amp;gt;：原始输入 3 × 6 × 448 × 448 × 3 ≈ 1084 万像素值 → ViT 内部 18 × 1024 = 18,432 个 Patch → 末层丢弃历史帧剩 3 × 1024 = 3,072 → 2×2 池化后仅 &amp;lt;b&amp;gt;768 个视觉 Token&amp;lt;/b&amp;gt;！&amp;lt;br&amp;gt;2. &amp;lt;b&amp;gt;Gemma3-4B 前缀总长度&amp;lt;/b&amp;gt;：N_prefix = 768 (视觉) + 80 (指令g+记忆m_t+子任务l_t) + 6 (历史关节状态) = 854 个 Token → 导出的 34 层 KV 缓存形状为 &amp;lt;b&amp;gt;[34, B, 854, 4, 256]&amp;lt;/b&amp;gt;。&amp;lt;br&amp;gt;3. &amp;lt;b&amp;gt;推理延迟为何极低&amp;lt;/b&amp;gt;：每次生成 1 秒（50 步）动作块时，4B 骨干只需前向计算 &amp;lt;b&amp;gt;1 次&amp;lt;/b&amp;gt; 854 个前缀 Token；随后 10 步欧拉积分仅在轻量的 &amp;lt;b&amp;gt;860M 专家&amp;lt;/b&amp;gt; 上跑 &amp;lt;b&amp;gt;50 个动作 Token&amp;lt;/b&amp;gt;，轻松满足 50Hz 实时闭环！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;190&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;1088&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ev1&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;in_vid&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;vid_enc&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ev2&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;vid_enc&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;backbone&quot; value=&quot;[B, 256V, 2560]&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;et1&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;in_txt&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2336;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;backbone&quot; value=&quot;[B, L_cond, 2560]&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es1&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;in_st&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.7664;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;backbone&quot; value=&quot;[B, K, 2560]&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb_hl&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;backbone&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.1308;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;pi_hl&quot; value=&quot;低频高层解码&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;750&quot; y=&quot;586&quot; /&gt;
+              &lt;mxPoint x=&quot;290&quot; y=&quot;586&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb_kv&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;backbone&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.2336;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;kv_wall&quot; value=&quot;导出前缀 KV&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb_fast&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;backbone&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.7664;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;fast_aux&quot; value=&quot;仅训练期计算&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ehl_back&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;pi_hl&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;in_txt&quot; value=&quot;m_{t+1} 覆盖旧 m_t, 更新 l_{t+1}&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;18&quot; y=&quot;708&quot; /&gt;
+              &lt;mxPoint x=&quot;18&quot; y=&quot;167&quot; /&gt;
+              &lt;mxPoint x=&quot;860&quot; y=&quot;167&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ena&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;noisy_in&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;expert&quot; value=&quot;[B, 50, 1024]&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ekv&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;kv_wall&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;expert&quot; value=&quot;Cross-Attn (梯度截断)&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eode&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;expert&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;ode_rtc&quot; value=&quot;v_θ [B, 50, D_a]&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;" style="background-color:#ffffff;font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB','Droid Sans Fallback',sans-serif;">
+  <defs>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.07" />
+    </filter>
+    <marker id="arrow_0" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+    <marker id="arrow_1" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4a7ebb" />
+    </marker>
+    <marker id="arrow_2" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4e9a51" />
+    </marker>
+    <marker id="arrow_3" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#8e5ea2" />
+    </marker>
+    <marker id="arrow_4" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#c94a4a" />
+    </marker>
+    <marker id="arrow_5" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#d9822b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1720" height="1320" fill="#ffffff" />
+  <rect x="40" y="20" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="50.1" font-size="22" text-anchor="middle"><tspan fill="#0f172a" font-weight="700">图 2：π0.6-MEM 整体网络架构、高低频异步双循环与全链路张量形状总览</tspan></text>
+  <rect x="40" y="88" width="1640" height="54" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="116.5" font-size="15" text-anchor="middle"><tspan fill="#0f172a" font-weight="400">颜色图例：蓝 = 视觉/本体输入与 Gemma3-4B 骨干 ｜ 橙 = 低频高层记忆循环 (π_HL) ｜ 绿 = 高频 50Hz 连续动作专家 (π_LL) ｜ 紫 = 仅训练期 FAST ｜ 红 = 梯度隔离墙</tspan></text>
+  <rect x="40" y="192" width="500" height="140" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="290.0" y="232.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">① 短程多视角视频窗口 o_{t-K+1:t}</tspan></text>
+  <text x="290.0" y="253.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">V 路相机 (V≤4)，滚动滑窗 K 帧</tspan></text>
+  <text x="290.0" y="274.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">预训练 K=6 (1Hz, 5s) ｜ 微调 K≤18 (3s间隔, 54s)</tspan></text>
+  <text x="290.0" y="295.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">输入形状：</tspan><tspan fill="#0b4f9c" font-weight="700">[B, V, K, 448, 448, 3]</tspan></text>
+  <rect x="610" y="192" width="500" height="140" rx="10" ry="10" fill="#fff1df" stroke="#d9822b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="232.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">② 全局指令 g + 文本记忆 m_t (+ 子任务 l_t)</tspan></text>
+  <text x="860.0" y="253.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">g：「清理厨房」 ｜ m_t：「已收好3个碗，左抽屉为空」</tspan></text>
+  <text x="860.0" y="274.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">l_t：「拿起水池里的盘子」（供底层动作模式使用）</tspan></text>
+  <text x="860.0" y="295.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">分词嵌入：</tspan><tspan fill="#9c4a00" font-weight="700">[B, L_cond, 2560]</tspan><tspan fill="#172b4d" font-weight="400">（长度恒定 O(1)）</tspan></text>
+  <rect x="1180" y="192" width="500" height="140" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1430.0" y="232.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">③ 短程本体感知状态历史 q_{t-K+1:t}</tspan></text>
+  <text x="1430.0" y="253.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">过去 K 步关节角度 + 夹爪开合度（右侧补零至 D_s）</tspan></text>
+  <text x="1430.0" y="274.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">原始状态 </tspan><tspan fill="#0b4f9c" font-weight="700">[B, K, D_s]</tspan><tspan fill="#172b4d" font-weight="400"> → Linear(D_s → 2560)</tspan></text>
+  <text x="1430.0" y="295.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">连续状态 Token：</tspan><tspan fill="#0b4f9c" font-weight="700">[B, K, 2560]</tspan><tspan fill="#172b4d" font-weight="400">（不转文字省Token）</tspan></text>
+  <rect x="40" y="400" width="500" height="150" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="290.0" y="445.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">时空可分离因果视频编码器 (SigLIP-400M)</tspan></text>
+  <text x="290.0" y="466.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">27 层 ViT：每 4 层插入同位置跨帧因果时间注意力</tspan></text>
+  <text x="290.0" y="487.0" font-size="15" text-anchor="middle"><tspan fill="#0b4f9c" font-weight="700">末层丢弃过去 K-1 帧 → 仅保留当前帧 t 特征！</tspan></text>
+  <text x="290.0" y="508.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">2×2 池化 + 投影：</tspan><tspan fill="#0b4f9c" font-weight="700">[B, 256·V, 2560]</tspan><tspan fill="#172b4d" font-weight="400"> (V=3 即 768)</tspan></text>
+  <rect x="610" y="400" width="1070" height="150" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1145.0" y="455.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">Gemma3-4B 统一多模态骨干网络（34 层 Transformer, d=2560, GQA 8Q/4KV, head_dim=256）</tspan></text>
+  <text x="1145.0" y="476.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">前缀序列拼接：[当前融合视觉 256·V] + [文本条件 L_cond] + [历史状态 K] → </tspan><tspan fill="#0b4f9c" font-weight="700">前缀 [B, N_prefix, 2560]</tspan></text>
+  <text x="1145.0" y="497.5" font-size="15" text-anchor="middle"><tspan fill="#0b4f9c" font-weight="700">一套骨干权重分时承担双角色</tspan><tspan fill="#172b4d" font-weight="400">：子任务边界低频运行 </tspan><tspan fill="#0b4f9c" font-weight="700">π_HL</tspan><tspan fill="#172b4d" font-weight="400"> 重写文本记忆；控制期高频导出前缀 KV 驱动 </tspan><tspan fill="#0b4f9c" font-weight="700">π_LL</tspan></text>
+  <rect x="40" y="628" width="500" height="160" rx="10" ry="10" fill="#fff1df" stroke="#d9822b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="290.0" y="678.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">低频高层循环 π_HL（子任务边界 / ~0.25–1 Hz）</tspan></text>
+  <text x="290.0" y="699.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">因果自回归解码文本 → Logits </tspan><tspan fill="#9c4a00" font-weight="700">[B, L_hl, Vocab]</tspan></text>
+  <text x="290.0" y="720.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">输出 ① 新长程记忆 </tspan><tspan fill="#9c4a00" font-weight="700">m_{t+1}</tspan><tspan fill="#172b4d" font-weight="400">（摘要合并+主动遗忘）</tspan></text>
+  <text x="290.0" y="741.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">输出 ② 下一步子任务指令 </tspan><tspan fill="#9c4a00" font-weight="700">l_{t+1}</tspan><tspan fill="#172b4d" font-weight="400">（交给底层执行）</tspan></text>
+  <rect x="610" y="628" width="500" height="160" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="678.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">干净前缀 KV 缓存导出 + 知识隔离墙</tspan></text>
+  <text x="860.0" y="699.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">切掉训练期 FAST 词元槽位，导出 34 层前缀键值：</tspan></text>
+  <text x="860.0" y="720.0" font-size="15" text-anchor="middle"><tspan fill="#9e1c1c" font-weight="700">K_cache, V_cache ∈ [34, B, N_prefix, 4, 256]</tspan></text>
+  <text x="860.0" y="741.0" font-size="15" text-anchor="middle"><tspan fill="#9e1c1c" font-weight="700">stop_gradient(KV)</tspan><tspan fill="#172b4d" font-weight="400">：阻断动作专家梯度回传 VLM</tspan></text>
+  <rect x="1180" y="628" width="500" height="160" rx="10" ry="10" fill="#f3eaf8" stroke="#8e5ea2" stroke-width="2.2" stroke-dasharray="9,6" filter="url(#shadow)" />
+  <text x="1430.0" y="678.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">训练专用辅助头：FAST 离散动作预测</tspan></text>
+  <text x="1430.0" y="699.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">真实动作块经 DCT+BPE 编码 → </tspan><tspan fill="#5e2d79" font-weight="700">[B, F]</tspan><tspan fill="#172b4d" font-weight="400"> 离散词元</tspan></text>
+  <text x="1430.0" y="720.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">交叉熵损失 </tspan><tspan fill="#5e2d79" font-weight="700">L_FAST-CE</tspan><tspan fill="#172b4d" font-weight="400"> 温和塑造 VLM 物理控制表征</tspan></text>
+  <text x="1430.0" y="741.0" font-size="15" text-anchor="middle"><tspan fill="#5e2d79" font-weight="700">推理部署阶段完全跳过，零延迟开销！</tspan></text>
+  <rect x="40" y="868" width="500" height="165" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="290.0" y="920.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">流匹配带噪动作输入 A_t^τ</tspan></text>
+  <text x="290.0" y="941.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">A_t^τ = τ·A_t + (1-τ)·ε，ε ~ N(0,I)，τ ~ Beta(1.5, 1)</tspan></text>
+  <text x="290.0" y="962.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">动作块 </tspan><tspan fill="#1e6b24" font-weight="700">[B, 50, D_a]</tspan><tspan fill="#172b4d" font-weight="400"> → Linear(D_a → 1024)</tspan></text>
+  <text x="290.0" y="983.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">专家输入 </tspan><tspan fill="#1e6b24" font-weight="700">[B, 50, 1024]</tspan><tspan fill="#172b4d" font-weight="400"> + τ 调制每层 AdaRMSNorm</tspan></text>
+  <rect x="610" y="868" width="500" height="165" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="920.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">高频底层策略 π_LL：860M 动作专家 (34层, d=1024)</tspan></text>
+  <text x="860.0" y="941.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">每层跨注意力读前缀 KV + 50 步动作全双向自注意力</tspan></text>
+  <text x="860.0" y="962.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">专家隐藏态 </tspan><tspan fill="#1e6b24" font-weight="700">[B, 50, 1024]</tspan><tspan fill="#172b4d" font-weight="400"> → Linear(1024 → D_a)</tspan></text>
+  <text x="860.0" y="983.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">输出预测去噪速度向量场 </tspan><tspan fill="#1e6b24" font-weight="700">v_θ ∈ [B, 50, D_a]</tspan></text>
+  <rect x="1180" y="868" width="500" height="165" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1430.0" y="920.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">10 步欧拉积分与 50Hz 实时分块执行 (RTC)</tspan></text>
+  <text x="1430.0" y="941.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">推理期复用同一份前缀 KV，从高斯噪声积分 10 步 (δ=0.1)</tspan></text>
+  <text x="1430.0" y="962.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">反归一化输出未来 1 秒动作块：</tspan><tspan fill="#1e6b24" font-weight="700">Â_t ∈ [B, 50, D_a]</tspan></text>
+  <text x="1430.0" y="983.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">异步实时动作分块 (RTC) 丝滑衔接机械臂与底盘控制</tspan></text>
+  <rect x="40" y="1088" width="1640" height="190" rx="10" ry="10" fill="#fff9db" stroke="#c99a2e" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="1153.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">★ 一眼算清具体数值例子（以双臂移动机器人 V=3 路相机、预训练 K=6 帧、文本条件 L_cond=80、对齐自由度 D_s=D_a=18、动作块 H=50 步为例）：</tspan></text>
+  <text x="56.0" y="1174.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">1. </tspan><tspan fill="#7c5800" font-weight="700">视频编码器压缩比</tspan><tspan fill="#172b4d" font-weight="400">：原始输入 3 × 6 × 448 × 448 × 3 ≈ 1084 万像素值 → ViT 内部 18 × 1024 = 18,432 个 Patch → 末层丢弃历史帧剩 3 × 1024 = 3,072 → 2×2 池化后仅 </tspan><tspan fill="#7c5800" font-weight="700">768 个视觉 Token</tspan><tspan fill="#172b4d" font-weight="400">！</tspan></text>
+  <text x="56.0" y="1195.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">2. </tspan><tspan fill="#7c5800" font-weight="700">Gemma3-4B 前缀总长度</tspan><tspan fill="#172b4d" font-weight="400">：N_prefix = 768 (视觉) + 80 (指令g+记忆m_t+子任务l_t) + 6 (历史关节状态) = 854 个 Token → 导出的 34 层 KV 缓存形状为 </tspan><tspan fill="#7c5800" font-weight="700">[34, B, 854, 4, 256]</tspan><tspan fill="#172b4d" font-weight="400">。</tspan></text>
+  <text x="56.0" y="1216.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">3. </tspan><tspan fill="#7c5800" font-weight="700">推理延迟为何极低</tspan><tspan fill="#172b4d" font-weight="400">：每次生成 1 秒（50 步）动作块时，4B 骨干只需前向计算 </tspan><tspan fill="#7c5800" font-weight="700">1 次</tspan><tspan fill="#172b4d" font-weight="400"> 854 个前缀 Token；随后 10 步欧拉积分仅在轻量的 </tspan><tspan fill="#7c5800" font-weight="700">860M 专家</tspan><tspan fill="#172b4d" font-weight="400"> 上跑 </tspan><tspan fill="#7c5800" font-weight="700">50 个动作 Token</tspan><tspan fill="#172b4d" font-weight="400">，轻松满足 50Hz 实时闭环！</tspan></text>
+  <path d="M 290.0 332.0 L 290.0 400.0" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <path d="M 540.0 475.0 L 610.0 475.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <rect x="520.0" y="464.0" width="110.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="575.0" y="479.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">[B, 256V, 2560]</text>
+  <path d="M 860.0 332.0 L 860.0 400.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#arrow_5)" />
+  <rect x="797.0" y="355.0" width="126.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#d9822b" stroke-width="1.2" />
+  <text x="860.0" y="370.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">[B, L_cond, 2560]</text>
+  <path d="M 1430.0 332.0 L 1430.0 400.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <rect x="1385.5" y="355.0" width="89.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="1430.0" y="370.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">[B, K, 2560]</text>
+  <path d="M 750.0 550.0 L 750.0 576.0 Q 750.0 586.0 740.0 586.0 L 300.0 586.0 Q 290.0 586.0 290.0 596.0 L 290.0 628.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#arrow_5)" />
+  <rect x="473.0" y="575.0" width="94.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#d9822b" stroke-width="1.2" />
+  <text x="520.0" y="590.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">低频高层解码</text>
+  <path d="M 860.0 550.0 L 860.0 628.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_4)" />
+  <rect x="815.5" y="578.0" width="89.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#c94a4a" stroke-width="1.2" />
+  <text x="860.0" y="593.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">导出前缀 KV</text>
+  <path d="M 1430.0 550.0 L 1430.0 628.0" fill="none" stroke="#8e5ea2" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow_3)" />
+  <rect x="1383.0" y="578.0" width="94.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#8e5ea2" stroke-width="1.2" />
+  <text x="1430.0" y="593.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">仅训练期计算</text>
+  <path d="M 40.0 708.0 L 27.9 708.0 Q 18.0 708.0 18.0 698.1 L 18.0 177.0 Q 18.0 167.0 28.0 167.0 L 850.0 167.0 Q 860.0 167.0 860.0 177.0 L 860.0 192.0" fill="none" stroke="#d9822b" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow_5)" />
+  <rect x="332.5" y="156.0" width="215.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#d9822b" stroke-width="1.2" />
+  <text x="440.0" y="171.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">m_{t+1} 覆盖旧 m_t, 更新 l_{t+1}</text>
+  <path d="M 540.0 950.5 L 610.0 950.5" fill="none" stroke="#4e9a51" stroke-width="2.2" marker-end="url(#arrow_2)" />
+  <rect x="527.5" y="939.5" width="95.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4e9a51" stroke-width="1.2" />
+  <text x="575.0" y="955.0" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">[B, 50, 1024]</text>
+  <path d="M 860.0 788.0 L 860.0 868.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_4)" />
+  <rect x="786.0" y="817.0" width="148.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#c94a4a" stroke-width="1.2" />
+  <text x="860.0" y="832.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">Cross-Attn (梯度截断)</text>
+  <path d="M 1110.0 950.5 L 1180.0 950.5" fill="none" stroke="#4e9a51" stroke-width="2.2" marker-end="url(#arrow_2)" />
+  <rect x="1087.5" y="939.5" width="115.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4e9a51" stroke-width="1.2" />
+  <text x="1145.0" y="955.0" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">v_θ [B, 50, D_a]</text>
+</svg>

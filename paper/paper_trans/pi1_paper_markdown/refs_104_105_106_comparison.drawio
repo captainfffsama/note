@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="compare-104-105-106" name="RL_in_VLA_Pretraining_Comparison">
+    <mxGraphModel dx="1420" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="920" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="t_all" value="VLA 预训练中的强化学习三大技术路线全景对比：[104] DLR vs [105] ActionX vs [106] LWD vs pi_1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1480" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="col1" value="[104] DLR: 强化学习作为“多样化数据引擎”" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="40" y="95" width="350" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1_b1" value="核心痛点:&#xa;人类遥操作太贵；普通 RL 只会坍缩出单一死板套路，拿来预训练 VLA 泛化极差。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col1">
+          <mxGeometry x="20" y="50" width="310" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1_b2" value="RL 介入位置:&#xa;【上游数据生成层】&#xa;不直接用 RL 训重型 VLA，而是先训轻量级多模式 RL 小模型，批量吐出多样化轨迹语料喂给 VLA。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col1">
+          <mxGeometry x="20" y="150" width="310" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1_b3" value="三阶段解耦架构:&#xa;1. Discover: 互信息 I(Z;S) 从示范中提取 K 种离散潜模式 z [B, K]&#xa;2. Learn: 条件 BC 初始化 pi(a|s,z)&#xa;3. Reinforce: PPO 在线提升各模式成功率 + 成功门控势函数多样性塑形" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col1">
+          <mxGeometry x="20" y="270" width="310" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1_b4" value="VLA 训练方式:&#xa;下游纯监督预训练 (OpenVLA 交叉熵 / pi_0 流匹配 MSE)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col1">
+          <mxGeometry x="20" y="420" width="310" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1_b5" value="通俗比喻:&#xa;请一群擅长不同流派的“武术替身演员”(轻量多模式 RL) 在摄影棚里穷举各种过关招式拍成海量录像带，再让大模型看录像自学。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col1">
+          <mxGeometry x="20" y="520" width="310" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1_b6" value="优缺点:&#xa;+ 彻底解耦 RL 与大模型架构，兼容任意 VLA&#xa;- 依赖高保真仿真器来大规模采样轨迹" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col1">
+          <mxGeometry x="20" y="655" width="310" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="col2" value="[105] ActionX: 强化学习“预训练动作专家”" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="415" y="95" width="350" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2_b1" value="核心痛点:&#xa;传统 VLA 的动作专家随机初始化，冷启动需要海量昂贵的人类专家示范才能学会基础运动控制。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col2">
+          <mxGeometry x="20" y="50" width="310" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2_b2" value="RL 介入位置:&#xa;【模块级先验预训练层】&#xa;冻结 InternVL3-1B 主干，直接用 RL 预训练 8 层流匹配动作专家，先练好“小脑与四肢”。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col2">
+          <mxGeometry x="20" y="150" width="310" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2_b3" value="两阶段解耦架构:&#xa;1. Stage 1: 冻结 VLM 提取 z_t，基于动作块级 PPO (Chunk-Level PPO) 在环境交互中训练流匹配动作专家 (零人类数据)&#xa;2. Stage 2: 拼回 VLM，用 &lt;100 条真实示范做端到端流匹配微调" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col2">
+          <mxGeometry x="20" y="270" width="310" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2_b4" value="VLA 训练方式:&#xa;Stage 1: 块级 PPO 裁剪策略梯度 + Critic MSE&#xa;Stage 2: 条件流匹配速度回归损失 L_FM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col2">
+          <mxGeometry x="20" y="420" width="310" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2_b5" value="通俗比喻:&#xa;保留博学的大脑 (冻结 VLM)，先把“小脑和肌肉”(动作专家) 扔进模拟练习场自己摸爬滚打练出肌肉记忆；上真机只需师傅示范几十次就能一点就通。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col2">
+          <mxGeometry x="20" y="520" width="310" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2_b6" value="优缺点:&#xa;+ 极高真机样本效率 (&lt;100条示范)，保护 VLM 语义不被破坏&#xa;- Stage 1 仍需在线 PPO 仿真交互与轨迹似然估计" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col2">
+          <mxGeometry x="20" y="655" width="310" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="col3" value="[106] LWD: 离线预训练 + 真实机群在线 RL" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="790" y="95" width="360" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3_b1" value="核心痛点:&#xa;静态离线预训练无法覆盖真实部署的长尾故障；而对流匹配 VLA 直接做在线 Q 学习 BPTT 会梯度爆炸。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col3">
+          <mxGeometry x="20" y="50" width="320" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3_b2" value="RL 介入位置:&#xa;【离线价值预训练 + 真机机群部署闭环层】&#xa;16 台双臂真机边干活、边有人类接管兜底、边在云端通过离线+在线 RL 持续进化同一套通用 VLA。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col3">
+          <mxGeometry x="20" y="150" width="320" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3_b3" value="两大核心算法突破:&#xa;1. DIVL: 用 C51 离散分布价值模型 + 自适应 tau-分位数解决稀疏二值奖励与混杂机群数据的价值高估&#xa;2. QAM: 用伴随匹配把 grad_a Q 转化为单步局部速度场回归，免除跨步 BPTT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col3">
+          <mxGeometry x="20" y="270" width="320" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3_b4" value="VLA 训练方式:&#xa;DIVL 交叉熵 L_V + 块级 TD L_Q + QAM 伴随匹配速度回归 L_QAM + 接管帧 L_FM_BC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col3">
+          <mxGeometry x="20" y="420" width="320" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3_b5" value="通俗比喻:&#xa;16 个实习生同时上岗实操，做错了有老员工顺手扶一把 (人工接管)；云端导师用“概率分布打分表”(DIVL) 和“无损动作微调术”(QAM) 让全员越干越强。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col3">
+          <mxGeometry x="20" y="520" width="320" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3_b6" value="优缺点:&#xa;+ 直接在真实物理世界实现 ~95% 长程任务成功率持续进化&#xa;- 需要云-边异步架构及多机硬件与人工监控协同" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col3">
+          <mxGeometry x="20" y="655" width="320" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="col4" value="本文 pi_1 的演进定位: 原生单阶段融合" style="swimlane;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="1175" y="95" width="345" height="770" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4_b1" value="pi_1 如何吸收并超越前三者？&#xa;在论文 2.4 节“预训练中的强化学习”中，作者引出 [104, 105, 106] 作为三大最新探索，进而提出 pi_1 的终极整合方案:" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col4">
+          <mxGeometry x="20" y="50" width="305" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4_b2" value="1. 无需拆分阶段 (对比 [104][105]):&#xa;直接从纯语言模型 Qwen3-8B 出发做“动作原生预训练”，在单次大规模预训练中同步联合学习视觉、动作-视频生成专家与价值专家。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col4">
+          <mxGeometry x="20" y="165" width="305" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4_b3" value="2. 分布价值与连续分位数优势条件化 (呼应 [106]):&#xa;在共享 VLM 骨干上挂载独立权重的 Value Expert (带知识隔离)，用分布 TD 同步学习 V 和 Q，计算动作连续优势分位数 q in [0, 1] 作为输入条件。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col4">
+          <mxGeometry x="20" y="300" width="305" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4_b4" value="3. 极简稳定的推理择优:&#xa;无需复杂反传策略梯度，直接把优势条件设为 q -&gt; 1 即可从混杂次优示范与自主轨迹中提取近似最优动作，q = 0 则退化为标准 BC！" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="col4">
+          <mxGeometry x="20" y="455" width="305" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4_b5" value="核心启示:&#xa;[104] 解决数据广度 (RL 造多模态轨迹)&#xa;[105] 解决动作先验 (RL 预训练流专家)&#xa;[106] 解决真机闭环 (DIVL + QAM 在线进化)&#xa;pi_1 将 RL 彻底内化为原生预训练的一等公民！" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;align=left;spacingLeft=8;" vertex="1" parent="col4">
+          <mxGeometry x="20" y="605" width="305" height="140" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

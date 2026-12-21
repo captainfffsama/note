@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1240" viewBox="0 0 1720 1240" content="&lt;mxfile host=&quot;app.diagrams.net&quot; pages=&quot;1&quot;&gt;
+  &lt;diagram id=&quot;fig5&quot; name=&quot;05 三大损失计算与梯度流向&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1100&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1720&quot; pageHeight=&quot;1240&quot; math=&quot;0&quot; shadow=&quot;0&quot; adaptiveColors=&quot;auto&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;图 5：MEM 混合损失函数计算公式与知识隔离（Knowledge Insulation）正反向梯度流向图&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sub&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;总目标：L_total = L_HL-CE + L_FAST-CE + λ · L_CFM （配合互联网图文/视频 VLM 数据联合训练）｜ 实线 = 前向数据流，虚线 = 反向梯度更新路径&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;88&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;m_vid&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;参数组 1：时空视频编码器 + 状态投影&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;SigLIP-400M (27层) + Linear(D_s→2560)&amp;lt;br&amp;gt;职责：从 K 帧多视角视频与状态中提取&amp;lt;br&amp;gt;抗遮挡、知时长的时空紧凑表征&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;140&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;180&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;m_vlm&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;参数组 2：Gemma3-4B 多模态语言骨干&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;34 层 Transformer (4B 参数, d=2560)&amp;lt;br&amp;gt;职责：理解复杂指令、归纳更新长程便签 m_t、&amp;lt;br&amp;gt;规划子任务 l_{t+1}、提供深层语义 KV 缓存&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;140&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;180&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;m_exp&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;参数组 3：860M 流匹配连续动作专家&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;34 层 Transformer (860M 参数, d=1024)&amp;lt;br&amp;gt;含动作进出线性层与流时间步 AdaRMSNorm&amp;lt;br&amp;gt;职责：高频拟合连续动作去噪速度向量场 v_θ&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;140&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;180&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sg_wall&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;【隔离墙】知识隔离：stop_gradient(KV_prefix)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;前向放行：34 层前缀 KV 缓存无损传给动作专家&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;反向熔断：∂L_CFM / ∂θ_VLM ≡ 0（梯度在此清零！）&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;125&quot; width=&quot;480&quot; x=&quot;910&quot; y=&quot;385&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;card_l1&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;损失 ①：高层记忆与子任务交叉熵 L_HL-CE&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;适用样本&amp;lt;/b&amp;gt;：高层记忆更新样本 (+ 通用 VLM 图文视频)&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;目标标签&amp;lt;/b&amp;gt;：拼接词元 y = [m_{t+1} ; l_{t+1} ; &amp;amp;lt;EOS&amp;amp;gt;]&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;计算过程&amp;lt;/b&amp;gt;：&amp;lt;br&amp;gt;  1. 骨干输出目标段隐藏态 [B, L_hl, 2560]&amp;lt;br&amp;gt;  2. 词表头 Linear(2560 → Vocab) + Softmax&amp;lt;br&amp;gt;  3. 逐词元交叉熵：&amp;lt;br&amp;gt;     &amp;lt;b&amp;gt;L_HL-CE = - ∑_{i=1}^{L_hl} log P_θ(y_i | prefix, y_{&amp;amp;lt;i})&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;梯度作用&amp;lt;/b&amp;gt;：教会模型总结长程进度、主动遗忘废话、&amp;lt;br&amp;gt;  精准切换下一步子任务，并保住通用多模态常识！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;330&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;580&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;card_l2&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f3eaf8;strokeColor=#8e5ea2;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;损失 ②：离散动作交叉熵 L_FAST-CE（仅训练）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;适用样本&amp;lt;/b&amp;gt;：所有机器人动作轨迹样本&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;目标标签&amp;lt;/b&amp;gt;：真值动作块 A_t [B,50,D_a] 经 &amp;lt;b&amp;gt;DCT 频域&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;  &amp;lt;b&amp;gt;变换 + 量化 + BPE&amp;lt;/b&amp;gt; 压缩成的离散词元 c_{1:F}&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;计算过程&amp;lt;/b&amp;gt;：&amp;lt;br&amp;gt;  1. 骨干块 D 输出 [B, F, 2560] → FAST 分类头&amp;lt;br&amp;gt;  2. 带有效长度掩码 M_j 计算自回归交叉熵：&amp;lt;br&amp;gt;     &amp;lt;b&amp;gt;L_FAST-CE = - ∑_{j=1}^F M_j · log P_θ(c_j | prefix, c_{&amp;amp;lt;j})&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;梯度作用&amp;lt;/b&amp;gt;：代替被阻断的流匹配梯度，用与语言同构的&amp;lt;br&amp;gt;  离散分类目标&amp;lt;b&amp;gt;安全、快速地训练视觉与 VLM 物理表征&amp;lt;/b&amp;gt;！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;330&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;580&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;card_l3&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;损失 ③：连续动作条件流匹配损失 L_CFM&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;采样与加噪构造&amp;lt;/b&amp;gt;：&amp;lt;br&amp;gt;  1. 时间步：&amp;lt;b&amp;gt;τ ~ Beta(1.5, 1.0) ∈ [0, 1]&amp;lt;/b&amp;gt;（偏向低τ高噪端）&amp;lt;br&amp;gt;  2. 高斯噪声：&amp;lt;b&amp;gt;ε ~ N(0, I) ∈ [B, 50, D_a]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;  3. 线性插值轨迹：&amp;lt;b&amp;gt;A_t^τ = τ · A_t + (1 - τ) · ε&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;  4. 目标速度向量场：&amp;lt;b&amp;gt;u_t = ε - A_t&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;带有效自由度掩码 d_mask 的均方误差 (MSE)&amp;lt;/b&amp;gt;：&amp;lt;br&amp;gt;  &amp;lt;b&amp;gt;L_CFM = E_{τ,ε} [ || d_mask ⊙ (v_θ(A_t^τ, τ) - (ε - A_t)) ||² ]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;梯度作用&amp;lt;/b&amp;gt;：&amp;lt;b&amp;gt;100% 专供 860M 动作专家&amp;lt;/b&amp;gt;，练出毫秒级&amp;lt;br&amp;gt;  高精度、多峰平滑的连续机器人关节控制轨迹！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;330&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;580&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;loss_why&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;★ 深度拆解：为什么不直接把 L_CFM 的梯度传回 Gemma3-4B，非要绕一圈“Stop-Gradient + FAST 离散损失”？&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1. &amp;lt;b&amp;gt;保护预训练语义智商与记忆写作能力&amp;lt;/b&amp;gt;：流匹配在随机连续噪声 A_t^τ 上算 L2 回归梯度，方差极大且与离散词元嵌入空间剧烈冲突；如果不加 stop_gradient，&amp;lt;br&amp;gt;   训练几万步后 Gemma3-4B 的指令遵循能力和写长程便签 m_{t+1} 的语言逻辑就会严重退化（灾变性遗忘）。&amp;lt;br&amp;gt;2. &amp;lt;b&amp;gt;训练提速且推理零负担&amp;lt;/b&amp;gt;：加上 L_FAST-CE 后，VLM 骨干用自己最擅长的交叉熵飞速学会“看图识动作趋势”，而 860M 专家专心把动作打磨平滑；到了真实机器人推理时，&amp;lt;br&amp;gt;   &amp;lt;b&amp;gt;根本不用自回归生成慢吞吞的 FAST 词元&amp;lt;/b&amp;gt;（在 4090 上自回归解码 FAST 要 ~750ms），直接用动作专家 10 步并行去噪，&amp;lt;b&amp;gt;既享有了离散训练的高泛化，又拿到了流匹配的极速连续控制&amp;lt;/b&amp;gt;！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;235&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;965&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ef_12&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;m_vid&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.38;exitDx=0;exitDy=0;entryX=0.0;entryY=0.38;entryDx=0;entryDy=0;&quot; target=&quot;m_vlm&quot; value=&quot;前向特征&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb_21&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;m_vlm&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.0;exitY=0.68;exitDx=0;exitDy=0;entryX=1.0;entryY=0.68;entryDx=0;entryDy=0;&quot; target=&quot;m_vid&quot; value=&quot;CE 梯度回传&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ef_vlm_sg&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;m_vlm&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.82;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2292;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;sg_wall&quot; value=&quot;导出 KV_prefix&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ef_sg_exp&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;sg_wall&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.7708;exitY=0.0;exitDx=0;exitDy=0;entryX=0.2;entryY=1.0;entryDx=0;entryDy=0;&quot; target=&quot;m_exp&quot; value=&quot;KV_detached (仅前向)&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;el1_bwd&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;card_l1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.14;entryY=1.0;entryDx=0;entryDy=0;&quot; target=&quot;m_vlm&quot; value=&quot;L_HL-CE 梯度回传&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;290&quot; y=&quot;447&quot; /&gt;
+              &lt;mxPoint x=&quot;680&quot; y=&quot;447&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;el2_bwd&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;card_l2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.38;exitY=0.0;exitDx=0;exitDy=0;entryX=0.38;entryY=1.0;entryDx=0;entryDy=0;&quot; target=&quot;m_vlm&quot; value=&quot;L_FAST-CE 梯度回传&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;el3_bwd&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;card_l3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 6;exitX=0.72;exitY=0.0;exitDx=0;exitDy=0;entryX=0.72;entryY=1.0;entryDx=0;entryDy=0;&quot; target=&quot;m_exp&quot; value=&quot;L_CFM 仅更新动作专家&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;" style="background-color:#ffffff;font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB','Droid Sans Fallback',sans-serif;">
+  <defs>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.07" />
+    </filter>
+    <marker id="arrow_0" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4a7ebb" />
+    </marker>
+    <marker id="arrow_1" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4e9a51" />
+    </marker>
+    <marker id="arrow_2" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#8e5ea2" />
+    </marker>
+    <marker id="arrow_3" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#c94a4a" />
+    </marker>
+    <marker id="arrow_4" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#d9822b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1720" height="1240" fill="#ffffff" />
+  <rect x="40" y="20" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="50.1" font-size="22" text-anchor="middle"><tspan fill="#0f172a" font-weight="700">图 5：MEM 混合损失函数计算公式与知识隔离（Knowledge Insulation）正反向梯度流向图</tspan></text>
+  <rect x="40" y="88" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="117.5" font-size="15" text-anchor="middle"><tspan fill="#0f172a" font-weight="400">总目标：L_total = L_HL-CE + L_FAST-CE + λ · L_CFM （配合互联网图文/视频 VLM 数据联合训练）｜ 实线 = 前向数据流，虚线 = 反向梯度更新路径</tspan></text>
+  <rect x="40" y="180" width="500" height="140" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="290.0" y="220.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">参数组 1：时空视频编码器 + 状态投影</tspan></text>
+  <text x="290.0" y="241.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">SigLIP-400M (27层) + Linear(D_s→2560)</tspan></text>
+  <text x="290.0" y="262.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">职责：从 K 帧多视角视频与状态中提取</tspan></text>
+  <text x="290.0" y="283.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">抗遮挡、知时长的时空紧凑表征</tspan></text>
+  <rect x="610" y="180" width="500" height="140" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="220.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">参数组 2：Gemma3-4B 多模态语言骨干</tspan></text>
+  <text x="860.0" y="241.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">34 层 Transformer (4B 参数, d=2560)</tspan></text>
+  <text x="860.0" y="262.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">职责：理解复杂指令、归纳更新长程便签 m_t、</tspan></text>
+  <text x="860.0" y="283.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">规划子任务 l_{t+1}、提供深层语义 KV 缓存</tspan></text>
+  <rect x="1180" y="180" width="500" height="140" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1430.0" y="220.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">参数组 3：860M 流匹配连续动作专家</tspan></text>
+  <text x="1430.0" y="241.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">34 层 Transformer (860M 参数, d=1024)</tspan></text>
+  <text x="1430.0" y="262.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">含动作进出线性层与流时间步 AdaRMSNorm</tspan></text>
+  <text x="1430.0" y="283.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">职责：高频拟合连续动作去噪速度向量场 v_θ</tspan></text>
+  <rect x="910" y="385" width="480" height="125" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1150.0" y="428.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">【隔离墙】知识隔离：stop_gradient(KV_prefix)</tspan></text>
+  <text x="1150.0" y="449.0" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">前向放行：34 层前缀 KV 缓存无损传给动作专家</tspan></text>
+  <text x="1150.0" y="470.0" font-size="15" text-anchor="middle"><tspan fill="#9e1c1c" font-weight="700">反向熔断：∂L_CFM / ∂θ_VLM ≡ 0（梯度在此清零！）</tspan></text>
+  <rect x="40" y="580" width="500" height="330" rx="10" ry="10" fill="#fff1df" stroke="#d9822b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="652.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">损失 ①：高层记忆与子任务交叉熵 L_HL-CE</tspan></text>
+  <text x="56.0" y="673.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">适用样本</tspan><tspan fill="#172b4d" font-weight="400">：高层记忆更新样本 (+ 通用 VLM 图文视频)</tspan></text>
+  <text x="56.0" y="694.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">目标标签</tspan><tspan fill="#172b4d" font-weight="400">：拼接词元 y = [m_{t+1} ; l_{t+1} ; &lt;EOS&gt;]</tspan></text>
+  <text x="56.0" y="715.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">计算过程</tspan><tspan fill="#172b4d" font-weight="400">：</tspan></text>
+  <text x="56.0" y="736.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  1. 骨干输出目标段隐藏态 [B, L_hl, 2560]</tspan></text>
+  <text x="56.0" y="757.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  2. 词表头 Linear(2560 → Vocab) + Softmax</tspan></text>
+  <text x="56.0" y="778.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  3. 逐词元交叉熵：</tspan></text>
+  <text x="56.0" y="799.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">     </tspan><tspan fill="#9c4a00" font-weight="700">L_HL-CE = - ∑_{i=1}^{L_hl} log P_θ(y_i | prefix, y_{&lt;i})</tspan></text>
+  <text x="56.0" y="820.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">梯度作用</tspan><tspan fill="#172b4d" font-weight="400">：教会模型总结长程进度、主动遗忘废话、</tspan></text>
+  <text x="56.0" y="841.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  精准切换下一步子任务，并保住通用多模态常识！</tspan></text>
+  <rect x="610" y="580" width="500" height="330" rx="10" ry="10" fill="#f3eaf8" stroke="#8e5ea2" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="626.0" y="652.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">损失 ②：离散动作交叉熵 L_FAST-CE（仅训练）</tspan></text>
+  <text x="626.0" y="673.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#5e2d79" font-weight="700">适用样本</tspan><tspan fill="#172b4d" font-weight="400">：所有机器人动作轨迹样本</tspan></text>
+  <text x="626.0" y="694.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#5e2d79" font-weight="700">目标标签</tspan><tspan fill="#172b4d" font-weight="400">：真值动作块 A_t [B,50,D_a] 经 </tspan><tspan fill="#5e2d79" font-weight="700">DCT 频域</tspan></text>
+  <text x="626.0" y="715.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  </tspan><tspan fill="#5e2d79" font-weight="700">变换 + 量化 + BPE</tspan><tspan fill="#172b4d" font-weight="400"> 压缩成的离散词元 c_{1:F}</tspan></text>
+  <text x="626.0" y="736.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#5e2d79" font-weight="700">计算过程</tspan><tspan fill="#172b4d" font-weight="400">：</tspan></text>
+  <text x="626.0" y="757.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  1. 骨干块 D 输出 [B, F, 2560] → FAST 分类头</tspan></text>
+  <text x="626.0" y="778.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  2. 带有效长度掩码 M_j 计算自回归交叉熵：</tspan></text>
+  <text x="626.0" y="799.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">     </tspan><tspan fill="#5e2d79" font-weight="700">L_FAST-CE = - ∑_{j=1}^F M_j · log P_θ(c_j | prefix, c_{&lt;j})</tspan></text>
+  <text x="626.0" y="820.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#5e2d79" font-weight="700">梯度作用</tspan><tspan fill="#172b4d" font-weight="400">：代替被阻断的流匹配梯度，用与语言同构的</tspan></text>
+  <text x="626.0" y="841.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  离散分类目标</tspan><tspan fill="#5e2d79" font-weight="700">安全、快速地训练视觉与 VLM 物理表征</tspan><tspan fill="#172b4d" font-weight="400">！</tspan></text>
+  <rect x="1180" y="580" width="500" height="330" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1196.0" y="652.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">损失 ③：连续动作条件流匹配损失 L_CFM</tspan></text>
+  <text x="1196.0" y="673.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#1e6b24" font-weight="700">采样与加噪构造</tspan><tspan fill="#172b4d" font-weight="400">：</tspan></text>
+  <text x="1196.0" y="694.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  1. 时间步：</tspan><tspan fill="#1e6b24" font-weight="700">τ ~ Beta(1.5, 1.0) ∈ [0, 1]</tspan><tspan fill="#172b4d" font-weight="400">（偏向低τ高噪端）</tspan></text>
+  <text x="1196.0" y="715.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  2. 高斯噪声：</tspan><tspan fill="#1e6b24" font-weight="700">ε ~ N(0, I) ∈ [B, 50, D_a]</tspan></text>
+  <text x="1196.0" y="736.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  3. 线性插值轨迹：</tspan><tspan fill="#1e6b24" font-weight="700">A_t^τ = τ · A_t + (1 - τ) · ε</tspan></text>
+  <text x="1196.0" y="757.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  4. 目标速度向量场：</tspan><tspan fill="#1e6b24" font-weight="700">u_t = ε - A_t</tspan></text>
+  <text x="1196.0" y="778.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#1e6b24" font-weight="700">带有效自由度掩码 d_mask 的均方误差 (MSE)</tspan><tspan fill="#172b4d" font-weight="400">：</tspan></text>
+  <text x="1196.0" y="799.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  </tspan><tspan fill="#1e6b24" font-weight="700">L_CFM = E_{τ,ε} [ || d_mask ⊙ (v_θ(A_t^τ, τ) - (ε - A_t)) ||² ]</tspan></text>
+  <text x="1196.0" y="820.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#1e6b24" font-weight="700">梯度作用</tspan><tspan fill="#172b4d" font-weight="400">：</tspan><tspan fill="#1e6b24" font-weight="700">100% 专供 860M 动作专家</tspan><tspan fill="#172b4d" font-weight="400">，练出毫秒级</tspan></text>
+  <text x="1196.0" y="841.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  高精度、多峰平滑的连续机器人关节控制轨迹！</tspan></text>
+  <rect x="40" y="965" width="1640" height="235" rx="10" ry="10" fill="#fff9db" stroke="#c99a2e" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="1042.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">★ 深度拆解：为什么不直接把 L_CFM 的梯度传回 Gemma3-4B，非要绕一圈“Stop-Gradient + FAST 离散损失”？</tspan></text>
+  <text x="56.0" y="1063.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">1. </tspan><tspan fill="#7c5800" font-weight="700">保护预训练语义智商与记忆写作能力</tspan><tspan fill="#172b4d" font-weight="400">：流匹配在随机连续噪声 A_t^τ 上算 L2 回归梯度，方差极大且与离散词元嵌入空间剧烈冲突；如果不加 stop_gradient，</tspan></text>
+  <text x="56.0" y="1084.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">   训练几万步后 Gemma3-4B 的指令遵循能力和写长程便签 m_{t+1} 的语言逻辑就会严重退化（灾变性遗忘）。</tspan></text>
+  <text x="56.0" y="1105.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">2. </tspan><tspan fill="#7c5800" font-weight="700">训练提速且推理零负担</tspan><tspan fill="#172b4d" font-weight="400">：加上 L_FAST-CE 后，VLM 骨干用自己最擅长的交叉熵飞速学会“看图识动作趋势”，而 860M 专家专心把动作打磨平滑；到了真实机器人推理时，</tspan></text>
+  <text x="56.0" y="1126.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">   </tspan><tspan fill="#7c5800" font-weight="700">根本不用自回归生成慢吞吞的 FAST 词元</tspan><tspan fill="#172b4d" font-weight="400">（在 4090 上自回归解码 FAST 要 ~750ms），直接用动作专家 10 步并行去噪，</tspan><tspan fill="#7c5800" font-weight="700">既享有了离散训练的高泛化，又拿到了流匹配的极速连续控制</tspan><tspan fill="#172b4d" font-weight="400">！</tspan></text>
+  <path d="M 540.0 233.2 L 610.0 233.2" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <rect x="541.0" y="222.2" width="68.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="575.0" y="237.8" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">前向特征</text>
+  <path d="M 610.0 275.2 L 540.0 275.2" fill="none" stroke="#8e5ea2" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow_2)" />
+  <rect x="531.5" y="264.2" width="87.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#8e5ea2" stroke-width="1.2" />
+  <text x="575.0" y="279.8" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">CE 梯度回传</text>
+  <path d="M 1020.0 320.0 L 1020.0 385.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <rect x="966.5" y="341.5" width="107.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="1020.0" y="357.1" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">导出 KV_prefix</text>
+  <path d="M 1280.0 385.0 L 1280.0 320.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_3)" />
+  <rect x="1204.0" y="341.5" width="152.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#c94a4a" stroke-width="1.2" />
+  <text x="1280.0" y="357.1" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">KV_detached (仅前向)</text>
+  <path d="M 290.0 580.0 L 290.0 457.0 Q 290.0 447.0 300.0 447.0 L 670.0 447.0 Q 680.0 447.0 680.0 437.0 L 680.0 320.0" fill="none" stroke="#d9822b" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow_4)" />
+  <rect x="423.0" y="436.0" width="124.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#d9822b" stroke-width="1.2" />
+  <text x="485.0" y="451.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">L_HL-CE 梯度回传</text>
+  <path d="M 800.0 580.0 L 800.0 320.0" fill="none" stroke="#8e5ea2" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow_2)" />
+  <rect x="731.0" y="524.0" width="138.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#8e5ea2" stroke-width="1.2" />
+  <text x="800.0" y="539.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">L_FAST-CE 梯度回传</text>
+  <path d="M 1540.0 580.0 L 1540.0 320.0" fill="none" stroke="#4e9a51" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#arrow_1)" />
+  <rect x="1464.0" y="439.0" width="152.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4e9a51" stroke-width="1.2" />
+  <text x="1540.0" y="454.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">L_CFM 仅更新动作专家</text>
+</svg>

@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1280" viewBox="0 0 1720 1280" content="&lt;mxfile host=&quot;app.diagrams.net&quot; pages=&quot;1&quot;&gt;
+  &lt;diagram id=&quot;fig3&quot; name=&quot;03 时空可分离因果视频编码器&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1100&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1720&quot; pageHeight=&quot;1280&quot; math=&quot;0&quot; shadow=&quot;0&quot; adaptiveColors=&quot;auto&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;图 3：MEM 短程视觉记忆 —— 时空可分离因果视频编码器 (SigLIP-400M) 七步张量变形图&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sub&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;三大工程奇迹：① 新增可学习参数为 0（100% 复用预训练 SigLIP 权重） ｜ ② 注意力复杂度从 O(K²N²) 暴降 18 倍 ｜ ③ 输出给 LLM 的 Token 数与单帧模型完全一致&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;88&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st1&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 1：多视角滑窗视频帧采样&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;V 路相机 (≤4)，时间窗口 K 帧 (t-K+1 ... t)&amp;lt;br&amp;gt;预训练 K=6 (Δt=1s) ｜ 后训练 K≤18 (Δt=3s=54s)&amp;lt;br&amp;gt;张量：&amp;lt;b&amp;gt;[B, V, K, 448, 448, 3]&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;145&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;180&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st2&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 2：合并相机与 14×14 Patchify 卷积&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;合并 B·V；每帧 448/14 = 32 → &amp;lt;b&amp;gt;32×32 = 1024 块&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Conv2d(3 → 1152, kernel=14, stride=14)&amp;lt;br&amp;gt;张量：&amp;lt;b&amp;gt;[B·V, K, 1024, 1152]&amp;lt;/b&amp;gt; (N=1024)&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;145&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;180&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st3&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 3：叠加 2D 空间 + 固定正弦时间编码&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;+ 预训练空间位置编码 &amp;lt;b&amp;gt;E_spat [1, 1, 1024, 1152]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;+ 固定正弦时间位置编码 &amp;lt;b&amp;gt;E_temp [1, K, 1, 1152]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;输出 z^0：&amp;lt;b&amp;gt;[B·V, K, 1024, 1152]&amp;lt;/b&amp;gt; (0 新增参数!)&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;145&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;180&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st4a&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 4a：常规空间层（共 21 层，层号 l ∉ {4, 8, 12, 16, 20, 24}）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;维度重排&amp;lt;/b&amp;gt;：把时间 K 并入 Batch → &amp;lt;b&amp;gt;[B·V·K, 1024, 1152]&amp;lt;/b&amp;gt; (16 Heads, head_dim=72)&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;注意力范围&amp;lt;/b&amp;gt;：每帧内部的 1024 个空间 Patch 做&amp;lt;b&amp;gt;双向全图自注意力&amp;lt;/b&amp;gt; (Space-only)：&amp;lt;br&amp;gt;  α_space(S={1..1024}, T=∅)，不同时间步的帧在此层互不通信&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;单层计算复杂度&amp;lt;/b&amp;gt;：&amp;lt;b&amp;gt;O(K · N²)&amp;lt;/b&amp;gt;；过完 FFN 后还原为 &amp;lt;b&amp;gt;[B·V, K, 1024, 1152]&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;220&quot; width=&quot;770&quot; x=&quot;40&quot; y=&quot;395&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st4b&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 4b：每第 4 层（共 6 层，层号 l ∈ {4, 8, 12, 16, 20, 24}）时空可分离层&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;① 同位置跨时间因果注意力&amp;lt;/b&amp;gt;：把空间 1024 并入 Batch → &amp;lt;b&amp;gt;[B·V·1024, K, 1152]&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;  &amp;lt;b&amp;gt;直接复用该层原有的 RMSNorm 与 W_Q, W_K, W_V 权重（0 新参数）&amp;lt;/b&amp;gt;！同一网格位置 p 在&amp;lt;br&amp;gt;  K 帧间施加 &amp;lt;b&amp;gt;K×K 下三角因果掩码&amp;lt;/b&amp;gt; (帧 t 只能看 t' ≤ t)，复杂度仅 &amp;lt;b&amp;gt;O(N · K²)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;② 帧内双向空间注意力&amp;lt;/b&amp;gt;：重排回 &amp;lt;b&amp;gt;[B·V·K, 1024, 1152]&amp;lt;/b&amp;gt; 做全图空间注意力 + MLP&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;数学复合公式&amp;lt;/b&amp;gt;：&amp;lt;b&amp;gt;z^l = MLP( α_space [ α_causal_time [ z^{l-1} ] ] )&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;220&quot; width=&quot;770&quot; x=&quot;910&quot; y=&quot;395&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st5&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 5：末层丢弃全部历史帧 Token（核心!）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;经过 6 轮跨帧因果融合，前 K-1 帧运动/遮挡信息&amp;lt;br&amp;gt;已全部浓缩进当前时刻第 K 帧 z^27[:, -1, :, :]：&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;[B·V, K, 1024, 1152] → [B·V, 1024, 1152]&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;155&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;690&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st6&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 6：Gemma3 多模态 2×2 空间平均池化&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;将 1024 个 Patch 还原为 2D 网格 [B·V, 32, 32, 1152]&amp;lt;br&amp;gt;AvgPool2d(kernel=2, stride=2) 缩至 16×16：&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;[B·V, 16, 16, 1152] → [B·V, 256, 1152]&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;155&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;690&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;st7&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;Step 7：多模态线性投影 + 多视角序列拼接&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Linear(1152 → 2560) 对齐 Gemma3-4B 隐藏维&amp;lt;br&amp;gt;拆回相机维 [B, V, 256, 2560] 并拼接所有视角：&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;最终视觉输出：[B, 256·V, 2560]&amp;lt;/b&amp;gt; (V=3 为 768)&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;155&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;690&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;qa_vid&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;★ 三个直击灵魂的追问 —— 彻底搞懂为什么这么设计：&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1. &amp;lt;b&amp;gt;问：时间注意力只在“同一个空间 Patch 坐标 p”上跨帧看（不跨空间位置看），那物体从画面左边移到右边怎么办？还能追踪到吗？&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;   &amp;lt;b&amp;gt;答：完全能！&amp;lt;/b&amp;gt; 因为第 4 层做完同位置跨时间注意力后，第 5、6、7 层紧接着做&amp;lt;b&amp;gt;全图 1024 个位置的双向空间注意力&amp;lt;/b&amp;gt;，把左边的运动特征广播到全图；到了第 8 层再跨时间看、&amp;lt;br&amp;gt;   第 9~11 层再全图空间扩散……&amp;lt;b&amp;gt;6 次时间 × 27 次空间的交替接力&amp;lt;/b&amp;gt;，等效感受野早已覆盖全图任意大跨度运动，却省掉了 94% 的冗余交叉内积！&amp;lt;br&amp;gt;2. &amp;lt;b&amp;gt;问：为什么要加“下三角因果时间掩码”（让旧帧看不到新帧），既然历史 K 帧都已经拍下来了，双向互看不好吗？&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;   &amp;lt;b&amp;gt;答：两重妙用！&amp;lt;/b&amp;gt; 第一，因果掩码保证历史帧的早期层特征在流式滚动推理时具有严格的时间因果性；第二，由于最终&amp;lt;b&amp;gt;只保留最后一帧 t（吸收端）送给大模型&amp;lt;/b&amp;gt;，单向因果流&amp;lt;br&amp;gt;   天然把过去 K-1 帧的信息单向“漏斗式”汇集浓缩进当前帧 t 的 Token 里！&amp;lt;br&amp;gt;3. &amp;lt;b&amp;gt;问：为什么预训练只用 K=6 帧 (5秒)，微调时直接拉长到 K=18 帧 (54秒) 也不会崩？&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;   &amp;lt;b&amp;gt;答：&amp;lt;/b&amp;gt; 因为时间位置编码采用平滑的&amp;lt;b&amp;gt;固定正弦波编码&amp;lt;/b&amp;gt;，且时间注意力复用空间 QKV 投影无过拟合的固定帧槽位参数，因此天然支持测试/微调时的时间窗口外推！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;335&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;905&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es12&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;st1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;st2&quot; value=&quot;折叠 B·V&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es23&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;st2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;st3&quot; value=&quot;注入时空坐标&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es34&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;st3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;st4a&quot; value=&quot;进入 27 层 SigLIP 主干&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;1430&quot; y=&quot;360&quot; /&gt;
+              &lt;mxPoint x=&quot;425&quot; y=&quot;360&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es4ab&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;st4a&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;st4b&quot; value=&quot;每 4 层交替一次&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es45&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;st4b&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;st5&quot; value=&quot;第 27 层输出 [B·V, K, 1024, 1152]&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;1295&quot; y=&quot;652&quot; /&gt;
+              &lt;mxPoint x=&quot;290&quot; y=&quot;652&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es56&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;st5&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;st6&quot; value=&quot;仅留当前帧 t&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;es67&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;st6&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;&quot; target=&quot;st7&quot; value=&quot;[B·V, 256, 1152]&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;" style="background-color:#ffffff;font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB','Droid Sans Fallback',sans-serif;">
+  <defs>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.07" />
+    </filter>
+    <marker id="arrow_0" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4a7ebb" />
+    </marker>
+    <marker id="arrow_1" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4e9a51" />
+    </marker>
+    <marker id="arrow_2" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#c94a4a" />
+    </marker>
+    <marker id="arrow_3" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#d9822b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1720" height="1280" fill="#ffffff" />
+  <rect x="40" y="20" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="50.1" font-size="22" text-anchor="middle"><tspan fill="#0f172a" font-weight="700">图 3：MEM 短程视觉记忆 —— 时空可分离因果视频编码器 (SigLIP-400M) 七步张量变形图</tspan></text>
+  <rect x="40" y="88" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="117.5" font-size="15" text-anchor="middle"><tspan fill="#0f172a" font-weight="400">三大工程奇迹：① 新增可学习参数为 0（100% 复用预训练 SigLIP 权重） ｜ ② 注意力复杂度从 O(K²N²) 暴降 18 倍 ｜ ③ 输出给 LLM 的 Token 数与单帧模型完全一致</tspan></text>
+  <rect x="40" y="180" width="500" height="145" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="290.0" y="222.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">Step 1：多视角滑窗视频帧采样</tspan></text>
+  <text x="290.0" y="243.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">V 路相机 (≤4)，时间窗口 K 帧 (t-K+1 ... t)</tspan></text>
+  <text x="290.0" y="264.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">预训练 K=6 (Δt=1s) ｜ 后训练 K≤18 (Δt=3s=54s)</tspan></text>
+  <text x="290.0" y="285.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">张量：</tspan><tspan fill="#0b4f9c" font-weight="700">[B, V, K, 448, 448, 3]</tspan></text>
+  <rect x="610" y="180" width="500" height="145" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="222.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">Step 2：合并相机与 14×14 Patchify 卷积</tspan></text>
+  <text x="860.0" y="243.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">合并 B·V；每帧 448/14 = 32 → </tspan><tspan fill="#0b4f9c" font-weight="700">32×32 = 1024 块</tspan></text>
+  <text x="860.0" y="264.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">Conv2d(3 → 1152, kernel=14, stride=14)</tspan></text>
+  <text x="860.0" y="285.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">张量：</tspan><tspan fill="#0b4f9c" font-weight="700">[B·V, K, 1024, 1152]</tspan><tspan fill="#172b4d" font-weight="400"> (N=1024)</tspan></text>
+  <rect x="1180" y="180" width="500" height="145" rx="10" ry="10" fill="#fff1df" stroke="#d9822b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1430.0" y="222.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">Step 3：叠加 2D 空间 + 固定正弦时间编码</tspan></text>
+  <text x="1430.0" y="243.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">+ 预训练空间位置编码 </tspan><tspan fill="#9c4a00" font-weight="700">E_spat [1, 1, 1024, 1152]</tspan></text>
+  <text x="1430.0" y="264.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">+ 固定正弦时间位置编码 </tspan><tspan fill="#9c4a00" font-weight="700">E_temp [1, K, 1, 1152]</tspan></text>
+  <text x="1430.0" y="285.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">输出 z^0：</tspan><tspan fill="#9c4a00" font-weight="700">[B·V, K, 1024, 1152]</tspan><tspan fill="#172b4d" font-weight="400"> (0 新增参数!)</tspan></text>
+  <rect x="40" y="395" width="770" height="220" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="464.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">Step 4a：常规空间层（共 21 层，层号 l ∉ {4, 8, 12, 16, 20, 24}）</tspan></text>
+  <text x="56.0" y="485.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#0b4f9c" font-weight="700">维度重排</tspan><tspan fill="#172b4d" font-weight="400">：把时间 K 并入 Batch → </tspan><tspan fill="#0b4f9c" font-weight="700">[B·V·K, 1024, 1152]</tspan><tspan fill="#172b4d" font-weight="400"> (16 Heads, head_dim=72)</tspan></text>
+  <text x="56.0" y="506.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#0b4f9c" font-weight="700">注意力范围</tspan><tspan fill="#172b4d" font-weight="400">：每帧内部的 1024 个空间 Patch 做</tspan><tspan fill="#0b4f9c" font-weight="700">双向全图自注意力</tspan><tspan fill="#172b4d" font-weight="400"> (Space-only)：</tspan></text>
+  <text x="56.0" y="527.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  α_space(S={1..1024}, T=∅)，不同时间步的帧在此层互不通信</tspan></text>
+  <text x="56.0" y="548.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#0b4f9c" font-weight="700">单层计算复杂度</tspan><tspan fill="#172b4d" font-weight="400">：</tspan><tspan fill="#0b4f9c" font-weight="700">O(K · N²)</tspan><tspan fill="#172b4d" font-weight="400">；过完 FFN 后还原为 </tspan><tspan fill="#0b4f9c" font-weight="700">[B·V, K, 1024, 1152]</tspan></text>
+  <rect x="910" y="395" width="770" height="220" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="926.0" y="454.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">Step 4b：每第 4 层（共 6 层，层号 l ∈ {4, 8, 12, 16, 20, 24}）时空可分离层</tspan></text>
+  <text x="926.0" y="475.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#1e6b24" font-weight="700">① 同位置跨时间因果注意力</tspan><tspan fill="#172b4d" font-weight="400">：把空间 1024 并入 Batch → </tspan><tspan fill="#1e6b24" font-weight="700">[B·V·1024, K, 1152]</tspan></text>
+  <text x="926.0" y="496.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  </tspan><tspan fill="#1e6b24" font-weight="700">直接复用该层原有的 RMSNorm 与 W_Q, W_K, W_V 权重（0 新参数）</tspan><tspan fill="#172b4d" font-weight="400">！同一网格位置 p 在</tspan></text>
+  <text x="926.0" y="517.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  K 帧间施加 </tspan><tspan fill="#1e6b24" font-weight="700">K×K 下三角因果掩码</tspan><tspan fill="#172b4d" font-weight="400"> (帧 t 只能看 t' ≤ t)，复杂度仅 </tspan><tspan fill="#1e6b24" font-weight="700">O(N · K²)</tspan></text>
+  <text x="926.0" y="538.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#1e6b24" font-weight="700">② 帧内双向空间注意力</tspan><tspan fill="#172b4d" font-weight="400">：重排回 </tspan><tspan fill="#1e6b24" font-weight="700">[B·V·K, 1024, 1152]</tspan><tspan fill="#172b4d" font-weight="400"> 做全图空间注意力 + MLP</tspan></text>
+  <text x="926.0" y="559.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#1e6b24" font-weight="700">数学复合公式</tspan><tspan fill="#172b4d" font-weight="400">：</tspan><tspan fill="#1e6b24" font-weight="700">z^l = MLP( α_space [ α_causal_time [ z^{l-1} ] ] )</tspan></text>
+  <rect x="40" y="690" width="500" height="155" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="290.0" y="737.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">Step 5：末层丢弃全部历史帧 Token（核心!）</tspan></text>
+  <text x="290.0" y="758.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">经过 6 轮跨帧因果融合，前 K-1 帧运动/遮挡信息</tspan></text>
+  <text x="290.0" y="779.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">已全部浓缩进当前时刻第 K 帧 z^27[:, -1, :, :]：</tspan></text>
+  <text x="290.0" y="800.5" font-size="15" text-anchor="middle"><tspan fill="#9e1c1c" font-weight="700">[B·V, K, 1024, 1152] → [B·V, 1024, 1152]</tspan></text>
+  <rect x="610" y="690" width="500" height="155" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="737.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">Step 6：Gemma3 多模态 2×2 空间平均池化</tspan></text>
+  <text x="860.0" y="758.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">将 1024 个 Patch 还原为 2D 网格 [B·V, 32, 32, 1152]</tspan></text>
+  <text x="860.0" y="779.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">AvgPool2d(kernel=2, stride=2) 缩至 16×16：</tspan></text>
+  <text x="860.0" y="800.5" font-size="15" text-anchor="middle"><tspan fill="#0b4f9c" font-weight="700">[B·V, 16, 16, 1152] → [B·V, 256, 1152]</tspan></text>
+  <rect x="1180" y="690" width="500" height="155" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1430.0" y="737.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="700">Step 7：多模态线性投影 + 多视角序列拼接</tspan></text>
+  <text x="1430.0" y="758.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">Linear(1152 → 2560) 对齐 Gemma3-4B 隐藏维</tspan></text>
+  <text x="1430.0" y="779.5" font-size="15" text-anchor="middle"><tspan fill="#172b4d" font-weight="400">拆回相机维 [B, V, 256, 2560] 并拼接所有视角：</tspan></text>
+  <text x="1430.0" y="800.5" font-size="15" text-anchor="middle"><tspan fill="#1e6b24" font-weight="700">最终视觉输出：[B, 256·V, 2560]</tspan><tspan fill="#172b4d" font-weight="400"> (V=3 为 768)</tspan></text>
+  <rect x="40" y="905" width="1640" height="335" rx="10" ry="10" fill="#fff9db" stroke="#c99a2e" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="990.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">★ 三个直击灵魂的追问 —— 彻底搞懂为什么这么设计：</tspan></text>
+  <text x="56.0" y="1011.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">1. </tspan><tspan fill="#7c5800" font-weight="700">问：时间注意力只在“同一个空间 Patch 坐标 p”上跨帧看（不跨空间位置看），那物体从画面左边移到右边怎么办？还能追踪到吗？</tspan></text>
+  <text x="56.0" y="1032.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">   </tspan><tspan fill="#7c5800" font-weight="700">答：完全能！</tspan><tspan fill="#172b4d" font-weight="400"> 因为第 4 层做完同位置跨时间注意力后，第 5、6、7 层紧接着做</tspan><tspan fill="#7c5800" font-weight="700">全图 1024 个位置的双向空间注意力</tspan><tspan fill="#172b4d" font-weight="400">，把左边的运动特征广播到全图；到了第 8 层再跨时间看、</tspan></text>
+  <text x="56.0" y="1053.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">   第 9~11 层再全图空间扩散……</tspan><tspan fill="#7c5800" font-weight="700">6 次时间 × 27 次空间的交替接力</tspan><tspan fill="#172b4d" font-weight="400">，等效感受野早已覆盖全图任意大跨度运动，却省掉了 94% 的冗余交叉内积！</tspan></text>
+  <text x="56.0" y="1074.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">2. </tspan><tspan fill="#7c5800" font-weight="700">问：为什么要加“下三角因果时间掩码”（让旧帧看不到新帧），既然历史 K 帧都已经拍下来了，双向互看不好吗？</tspan></text>
+  <text x="56.0" y="1095.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">   </tspan><tspan fill="#7c5800" font-weight="700">答：两重妙用！</tspan><tspan fill="#172b4d" font-weight="400"> 第一，因果掩码保证历史帧的早期层特征在流式滚动推理时具有严格的时间因果性；第二，由于最终</tspan><tspan fill="#7c5800" font-weight="700">只保留最后一帧 t（吸收端）送给大模型</tspan><tspan fill="#172b4d" font-weight="400">，单向因果流</tspan></text>
+  <text x="56.0" y="1116.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">   天然把过去 K-1 帧的信息单向“漏斗式”汇集浓缩进当前帧 t 的 Token 里！</tspan></text>
+  <text x="56.0" y="1137.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">3. </tspan><tspan fill="#7c5800" font-weight="700">问：为什么预训练只用 K=6 帧 (5秒)，微调时直接拉长到 K=18 帧 (54秒) 也不会崩？</tspan></text>
+  <text x="56.0" y="1158.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">   </tspan><tspan fill="#7c5800" font-weight="700">答：</tspan><tspan fill="#172b4d" font-weight="400"> 因为时间位置编码采用平滑的</tspan><tspan fill="#7c5800" font-weight="700">固定正弦波编码</tspan><tspan fill="#172b4d" font-weight="400">，且时间注意力复用空间 QKV 投影无过拟合的固定帧槽位参数，因此天然支持测试/微调时的时间窗口外推！</tspan></text>
+  <path d="M 540.0 252.5 L 610.0 252.5" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <rect x="537.0" y="241.5" width="76.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="575.0" y="257.1" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">折叠 B·V</text>
+  <path d="M 1110.0 252.5 L 1180.0 252.5" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#arrow_3)" />
+  <rect x="1098.0" y="241.5" width="94.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#d9822b" stroke-width="1.2" />
+  <text x="1145.0" y="257.1" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">注入时空坐标</text>
+  <path d="M 1430.0 325.0 L 1430.0 350.0 Q 1430.0 360.0 1420.0 360.0 L 435.0 360.0 Q 425.0 360.0 425.0 370.0 L 425.0 395.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <rect x="853.5" y="349.0" width="148.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="927.5" y="364.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">进入 27 层 SigLIP 主干</text>
+  <path d="M 810.0 505.0 L 910.0 505.0" fill="none" stroke="#4e9a51" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <rect x="806.0" y="494.0" width="108.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4e9a51" stroke-width="1.2" />
+  <text x="860.0" y="509.6" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">每 4 层交替一次</text>
+  <path d="M 1295.0 615.0 L 1295.0 642.0 Q 1295.0 652.0 1285.0 652.0 L 300.0 652.0 Q 290.0 652.0 290.0 662.0 L 290.0 690.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_2)" />
+  <rect x="681.0" y="641.0" width="223.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#c94a4a" stroke-width="1.2" />
+  <text x="792.5" y="656.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">第 27 层输出 [B·V, K, 1024, 1152]</text>
+  <path d="M 540.0 767.5 L 610.0 767.5" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <rect x="530.0" y="756.5" width="90.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.2" />
+  <text x="575.0" y="772.0" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">仅留当前帧 t</text>
+  <path d="M 1110.0 767.5 L 1180.0 767.5" fill="none" stroke="#4e9a51" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <rect x="1083.5" y="756.5" width="123.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#4e9a51" stroke-width="1.2" />
+  <text x="1145.0" y="772.0" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">[B·V, 256, 1152]</text>
+</svg>

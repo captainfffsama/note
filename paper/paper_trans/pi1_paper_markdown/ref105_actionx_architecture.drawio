@@ -1,0 +1,112 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="actionx-105" name="Ref105_ActionX_Architecture">
+    <mxGraphModel dx="1420" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1080" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title105" value="参考文献 [105] ActionX (RL 预训练流匹配动作专家 + 少量示范端到端微调) 架构与张量形状流转图" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="in_box" value="1. 多模态输入与预处理流水线 (Input &amp; Preprocessing)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="460" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="in_img" value="多视角相机图像 (固定视角 / 腕部相机)&#xa;原始分辨率: 如 [B, 3, 640, 360] 或 [B, 3, 256, 256]&#xa;预处理: Resize 至 [B, 3, 448, 448] + ImageNet Mean/Std 归一化&#xa;InternViT-300M (24层, patch=14):&#xa;[B, 3, 448, 448] -&gt; [B, 1024, 1024]&#xa;Pixel Unshuffle (0.5x 空间压缩) + 2层 MLP Projector:&#xa;视觉 Token 特征 E_img: [B, 256, 896]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="in_box">
+          <mxGeometry x="20" y="45" width="420" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="in_txt" value="自然语言任务指令 l&#xa;Qwen2.5 Tokenizer 分词 + Embedding:&#xa;文本 Token 特征 E_txt: [B, L_txt, 896]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="in_box">
+          <mxGeometry x="20" y="210" width="420" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="in_state" value="机器人本体状态 s_t (关节角 / 末端位姿 + 夹爪状态)&#xa;连续向量归一化 [-1, 1]: [B, d_s] (如 d_s = 8 或 9)&#xa;State Encoder (MLP): [B, d_s] -&gt; 状态嵌入 e_s [B, 1, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="in_box">
+          <mxGeometry x="20" y="305" width="420" height="85" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="vlm_box" value="2. VLM 语义主干网络 (InternVL3-1B: Stage 1 冻结 / Stage 2 联合微调)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="540" y="90" width="480" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="vlm_cat" value="多模态序列拼接&#xa;Concat(E_img [B, 256, 896], E_txt [B, L_txt, 896])&#xa;总输入序列: [B, 256 + L_txt, 896]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="vlm_box">
+          <mxGeometry x="30" y="55" width="420" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="vlm_llm" value="LLM 主干 (Qwen2.5-0.5B Transformer Blocks)&#xa;Stage 1: 完全冻结权重 (保留通用视觉-语言常识，零灾难性遗忘)&#xa;Stage 2: 解冻或 LoRA 端到端联合微调&#xa;输出高层语义隐藏表征 h_VLM: [B, L_seq, 896] (或池化摘要 [B, 1, 896])" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="vlm_box">
+          <mxGeometry x="30" y="165" width="420" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="vlm_cond" value="联合潜条件表征构造 z_t&#xa;融合 VLM 隐藏状态与机器人本体状态嵌入:&#xa;z_t = Concat / Project(h_VLM, e_s)&#xa;输出条件上下文张量 z_t: [B, L_c, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;" vertex="1" parent="vlm_box">
+          <mxGeometry x="30" y="310" width="420" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_v1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="vlm_box" source="vlm_cat" target="vlm_llm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_v2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="vlm_box" source="vlm_llm" target="vlm_cond">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fm_box" value="3. 流匹配动作专家 (8-Layer Self-Attention Action Expert)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="90" width="500" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="fm_in" value="流匹配插值与时间步编码&#xa;先验高斯噪声 eps ~ N(0, I): [B, H, d_a] (如 H=8/16, d_a=7)&#xa;流时间步 tau in [0, 1] -&gt; 正弦时间编码器 Sinusoidal + MLP: e_tau [B, 1, D]&#xa;线性插值带噪动作块: A_t^tau = tau * A_t + (1 - tau) * eps  [B, H, d_a]&#xa;动作线性投影 Action Proj: [B, H, d_a] -&gt; [B, H, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="fm_box">
+          <mxGeometry x="25" y="45" width="450" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="fm_tf" value="8 层自注意力 Transformer 动作专家&#xa;输入序列拼接: [ z_t (L_c), e_tau (1), Emb(A_t^tau) (H) ] -&gt; [B, L_c + 1 + H, D]&#xa;经过 8 x Self-Attention Transformer Blocks 深度交互&#xa;截取动作对应位置输出: [B, H, D] -&gt; Output Linear Head -&gt; 速度场 v_theta [B, H, d_a]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="fm_box">
+          <mxGeometry x="25" y="185" width="450" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="fm_ode" value="推理/采样生成连续动作块 (Euler ODE 积分 K 步, d_tau = 1/K):&#xa;从纯噪声 A_t^0 = eps [B, H, d_a] 出发:&#xa;A_t^{tau + d_tau} = A_t^tau + d_tau * v_theta(A_t^tau, tau, z_t)&#xa;最终输出平滑可执行动作块 A_t^1: [B, H, d_a] (反归一化后下发控制器)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="fm_box">
+          <mxGeometry x="25" y="315" width="450" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_f1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="fm_box" source="fm_in" target="fm_tf">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_f2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="fm_box" source="fm_tf" target="fm_ode">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="tr_box" value="4. 两阶段训练范式与损失函数计算 (Two-Stage Pre-training &amp; Fine-tuning Losses)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="565" width="1520" height="475" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="st1_sub" value="Stage 1: 冻结 VLM 主干，基于动作块级 PPO (Chunk-Level PPO) 强化学习预训练动作专家 (零人类示范!)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=13;fontStyle=1;startSize=28;" vertex="1" parent="tr_box">
+          <mxGeometry x="25" y="45" width="725" height="405" as="geometry"/>
+        </mxCell>
+        <mxCell id="st1_env" value="1. 动作块级环境交互 (Chunk Execution):&#xa;每次推理生成长度为 H 的动作块 A_t [B, H, d_a]，在仿真环境中连续执行 H 个物理步&#xa;累积块奖励: R_t = sum_{j=0}^{H-1} r_{t, j}  (张量形状: [B, 1])" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="st1_sub">
+          <mxGeometry x="20" y="45" width="685" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="st1_crit" value="2. Critic 价值网络与 GAE 优势估计:&#xa;Critic 网络 V_phi(z_t) (与 Actor 对称的特征融合结构): 输入 z_t [B, L_c, D] -&gt; 标量价值 [B, 1]&#xa;块级 TD 残差: delta_t = R_t + gamma * V_phi(z_{t+1}) - V_phi(z_t)&#xa;广义优势估计 GAE: A_hat_t = sum_{k&gt;=0} (gamma * lambda)^k * delta_{t+k}  (形状: [B, 1])&#xa;Critic 价值损失: L_V(phi) = E_t [ ( V_phi(z_t) - R_hat_t )^2 ]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="st1_sub">
+          <mxGeometry x="20" y="145" width="685" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="st1_act" value="3. Actor 流策略概率比与 PPO 裁剪损失:&#xa;引入随机探索/SDE 轨迹似然评估动作块生成对数概率 log pi_theta(A_t | z_t)&#xa;重要性采样概率比: rho_t(theta) = exp( log pi_theta(A_t | z_t) - log pi_old(A_t | z_t) )&#xa;Actor 损失: L_rho(theta) = - E_t [ min( rho_t * A_hat_t, clip(rho_t, 1-eps, 1+eps) * A_hat_t ) ]&#xa;目的: 让动作专家在无人类数据的情况下学会平滑物理动力学、抓取可供性与控制先验！" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="st1_sub">
+          <mxGeometry x="20" y="275" width="685" height="115" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="st2_sub" value="Stage 2: 少量专家示范 (&lt;100 条) 端到端联合监督微调 (End-to-End Flow Matching SFT)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=13;fontStyle=1;startSize=28;" vertex="1" parent="tr_box">
+          <mxGeometry x="775" y="45" width="720" height="405" as="geometry"/>
+        </mxCell>
+        <mxCell id="st2_desc" value="1. 组装与对齐 (Perception-Language-Action Alignment):&#xa;将 Stage 1 预训练好的流匹配动作专家与 InternVL3-1B 主干拼接，解冻进行端到端联合微调&#xa;仅需极少量下游任务真实人类示范 (真机实验 &lt; 100 条轨迹)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="st2_sub">
+          <mxGeometry x="20" y="45" width="680" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="st2_loss" value="2. 条件流匹配回归损失 (Conditional Flow Matching Loss):&#xa;从专家数据采样真实动作块 A_t [B, H, d_a]，随机采样噪声 eps ~ N(0, I) 与时间步 tau ~ U(0, 1)&#xa;构造插值点: A_t^tau = tau * A_t + (1 - tau) * eps&#xa;目标真实速度向量场: u_target = A_t - eps  (形状: [B, H, d_a])&#xa;&#xa;L_FM(theta, omega_VLM) = E_{tau, A_t, eps} [ || v_theta(A_t^tau, tau, z_t) - (A_t - eps) ||_2^2 ]&#xa;&#xa;梯度反传路径: L_FM -&gt; 8层动作专家 -&gt; z_t -&gt; State Encoder &amp; VLM 主干&#xa;效果: 相比传统依赖海量示范的 VLA，成功率提升最高达 +16%，大幅降低数据采集与训练开销！" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=10;" vertex="1" parent="st2_sub">
+          <mxGeometry x="20" y="155" width="680" height="230" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c1" value="[B, 256, 896]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#6c8ebf;fontStyle=1;" edge="1" parent="1" source="in_img" target="vlm_cat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="[B, L_txt, 896]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#6c8ebf;fontStyle=1;" edge="1" parent="1" source="in_txt" target="vlm_cat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="e_s [B, 1, D]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#d6b656;fontStyle=1;" edge="1" parent="1" source="in_state" target="vlm_cond">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="z_t [B, L_c, D]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#82b366;fontStyle=1;" edge="1" parent="1" source="vlm_cond" target="fm_tf">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c5" value="Stage 1: PPO 更新动作专家" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#d79b00;fontStyle=1;" edge="1" parent="1" source="fm_ode" target="st1_sub">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c6" value="Stage 2: FM 端到端微调" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#b85450;fontStyle=1;" edge="1" parent="1" source="fm_tf" target="st2_sub">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1320" viewBox="0 0 1720 1320" content="&lt;mxfile host=&quot;app.diagrams.net&quot; pages=&quot;1&quot;&gt;
+  &lt;diagram id=&quot;fig6&quot; name=&quot;06 数据预处理与记忆合成管线&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1100&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1720&quot; pageHeight=&quot;1320&quot; math=&quot;0&quot; shadow=&quot;0&quot; adaptiveColors=&quot;auto&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;title&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=22;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;图 6：MEM 多模态数据预处理、离线大模型 Scratchpad 记忆合成与纠错数据构造管线&amp;lt;/b&amp;gt;&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;sub&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;解决核心疑问：原始遥操作录像里只有画面和关节角，训练用的长程文本记忆 m_t 是怎么造出来的？失败重试与纠错恢复数据怎么处理才不会分布偏移？&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;56&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;88&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;raw_ep&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;fontColor=#0f172a;strokeWidth=1.5;fontSize=15;spacing=10;align=center;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;原始多机器人长程演示与人类干预轨迹库 (Raw Demonstrations + Human-in-the-Loop Corrections)&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;包含：多视角相机流 (30/50Hz)、关节与夹爪状态流 (50Hz)、分段子任务标注序列 l_{1:M} 及每段成败/重试标签&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;90&quot; width=&quot;1100&quot; x=&quot;310&quot; y=&quot;170&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;colA1&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;管线 A（视觉与状态）：多尺度滑窗回溯采样&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• 从时刻 t 按固定间隔 Δt 向过去抽取 K 帧：&amp;lt;br&amp;gt;  - &amp;lt;b&amp;gt;预训练&amp;lt;/b&amp;gt;：K=6 帧，Δt=1s（覆盖最近 5 秒）&amp;lt;br&amp;gt;  - &amp;lt;b&amp;gt;后训练&amp;lt;/b&amp;gt;：K=18 帧，Δt=3s（扩展覆盖 &amp;lt;b&amp;gt;54 秒&amp;lt;/b&amp;gt;！）&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;起点边界填充&amp;lt;/b&amp;gt;：若 t &amp;amp;lt; (K-1)Δt，复制首帧 o_0 填充&amp;lt;br&amp;gt;• 严格对齐同样 K 个时间戳的关节本体状态 q_{t-K+1:t}&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;180&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;315&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;colB1&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#4e9a51;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;管线 B（连续与离散动作）：未来动作块切片&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• 从当前步 t 按 50Hz 向未来截取 &amp;lt;b&amp;gt;H=50 步（1.0 秒）&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;  构成真值动作块 A_t = [a_t, a_{t+1}, ..., a_{t+49}]&amp;lt;br&amp;gt;• 回合末尾不足 50 步时复制末帧静止动作填充&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;跨具身零填充&amp;lt;/b&amp;gt;：不同自由度机械臂统一在末尾补 0&amp;lt;br&amp;gt;  对齐至最大维度 D_a，并记录有效掩码 d_mask&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;180&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;315&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;colC1&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;管线 C（长程文本记忆）：子任务与成败提取&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• 将 15 分钟长轨迹按语义事件切分为子任务序列：&amp;lt;br&amp;gt;  如 l_1=拿绿碗进柜, l_2=拿蓝碗进柜, l_3=开左抽屉…&amp;lt;br&amp;gt;• 结合夹爪状态与标注器打上&amp;lt;b&amp;gt;执行结果标记&amp;lt;/b&amp;gt;：&amp;lt;br&amp;gt;  [成功完成] / [抓空重试] / [人类接管纠正]&amp;lt;br&amp;gt;• 为每个子任务切换时刻构建记忆更新锚点&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;180&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;315&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;colA2&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fd;strokeColor=#4a7ebb;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;图像缩放增强 + 缺失相机掩码 + 状态归一化&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• 统一缩放至 &amp;lt;b&amp;gt;448 × 448 × 3&amp;lt;/b&amp;gt;，像素归一化至 [-1, 1]&amp;lt;br&amp;gt;• 数据增强：随机颜色抖动、轻微裁剪/旋转防过拟合&amp;lt;br&amp;gt;• 少于 4 路相机的平台：空缺槽位填零图并置 cam_mask=0&amp;lt;br&amp;gt;• 本体状态按各平台 &amp;lt;b&amp;gt;1%~99% 分位数&amp;lt;/b&amp;gt; 归一化至 [-1, 1]&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;195&quot; width=&quot;500&quot; x=&quot;40&quot; y=&quot;545&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;colB2&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#f3eaf8;strokeColor=#8e5ea2;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;分位数归一化 + FAST 频域离散词元化&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;连续流匹配目标&amp;lt;/b&amp;gt;：按各关节 &amp;lt;b&amp;gt;1%~99% 分位数&amp;lt;/b&amp;gt; 抗异常值&amp;lt;br&amp;gt;  归一化到 [-1, 1]，输出 actions ∈ [50, D_a]&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;离散 FAST 目标&amp;lt;/b&amp;gt;：对归一化 [50, D_a] 沿时间维做&amp;lt;br&amp;gt;  &amp;lt;b&amp;gt;离散余弦变换 (DCT)&amp;lt;/b&amp;gt; 提取频域系数 → 标量量化 →&amp;lt;br&amp;gt;  &amp;lt;b&amp;gt;BPE 编码&amp;lt;/b&amp;gt;为紧凑整数词元序列 fast_tokens ∈ [F]&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;195&quot; width=&quot;500&quot; x=&quot;610&quot; y=&quot;545&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;colC2&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff1df;strokeColor=#d9822b;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;离线 LLM 递归“失忆便签本 (Scratchpad)”合成&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;用原论文附录 Prompt 递归调用大模型生成 m_{t+1}：&amp;lt;br&amp;gt;• 「每做完一步子任务你就会失忆，只能靠这张便签记事。&amp;lt;br&amp;gt;  旧便签：{m_t}；刚执行：{l_t}。请写出新便签 {m_{t+1}}」&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;自动归纳合并&amp;lt;/b&amp;gt;：绿碗+蓝碗+黄碗进柜 → 「已放好3个碗」&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;主动遗忘&amp;lt;/b&amp;gt;：对后续步骤无用的颜色/临时坐标直接丢弃&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;195&quot; width=&quot;500&quot; x=&quot;1180&quot; y=&quot;545&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;trick_vid&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;★ 核心数据技巧 1：短程视频保留【失败尝试 → 纠错成功】完整滑窗&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• 在陌生桌面高度夹筷子、未知开门方向拉冰箱等任务中，专门采集&amp;lt;b&amp;gt;“首次尝试失败 + 随后调整成功”&amp;lt;/b&amp;gt;轨迹：&amp;lt;br&amp;gt;  例如 t-4s 往左拉冰箱门没拉动（失败） → t 时刻改抓右侧门把手拉开（成功）。&amp;lt;br&amp;gt;• 切片时让&amp;lt;b&amp;gt;失败过程完整落在 K 帧短程视频窗口 o_{t-K+1:t} 内&amp;lt;/b&amp;gt;，而在时刻 t 仅用修正后的成功动作算 Loss。&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;效果&amp;lt;/b&amp;gt;：模型学会通过视频记忆识别“刚才哪招行不通”，上线后无需微调即可&amp;lt;b&amp;gt;上下文当场换招&amp;lt;/b&amp;gt;！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;205&quot; width=&quot;780&quot; x=&quot;40&quot; y=&quot;800&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;trick_txt&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fdeaea;strokeColor=#c94a4a;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;★ 核心数据技巧 2：长程文本记忆【状态化去重】，根除训练-推理分布偏移&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• 如果某子任务失败重试了 3 次，离线生成 m_{t+1} 时&amp;lt;b&amp;gt;绝不把失败指令重复写进便签&amp;lt;/b&amp;gt;！&amp;lt;br&amp;gt;• 若失败未达成里程碑，m_{t+1} 维持真实已完成状态不变（或仅记录有效探索事实，如「左抽屉检查为空」）；&amp;lt;br&amp;gt;  只有当子任务真正成功完成时，才推进里程碑摘要。&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;效果&amp;lt;/b&amp;gt;：无论真机推理时中途失手重试多少次，文本记忆 m_t 永远干净简短，&amp;lt;b&amp;gt;100% 落在训练分布之内&amp;lt;/b&amp;gt;！&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;205&quot; width=&quot;780&quot; x=&quot;900&quot; y=&quot;800&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;batch_out&quot; parent=&quot;1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9db;strokeColor=#c99a2e;fontColor=#172b4d;strokeWidth=1.5;fontSize=15;spacing=10;align=left;verticalAlign=middle;&quot; value=&quot;&amp;lt;b&amp;gt;◆ 最终输出给训练器的标准化样本结构（与通用互联网图文/视频 VLM 数据混合采样 Co-training）：&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;模型输入 (Inputs)&amp;lt;/b&amp;gt;： images: [B, V, K, 448, 448, 3] ｜ cam_mask: [B, V] ｜ states: [B, K, D_s] ｜ text_cond(g, m_t, [l_t]): [B, L_cond]&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;高层监督目标 (π_HL Targets)&amp;lt;/b&amp;gt;： target_hl = [m_{t+1} ; l_{t+1} ; &amp;amp;lt;EOS&amp;amp;gt;] ∈ [B, L_hl]  —— 驱动交叉熵损失 &amp;lt;b&amp;gt;L_HL-CE&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;• &amp;lt;b&amp;gt;底层监督目标 (π_LL Targets)&amp;lt;/b&amp;gt;： ① 离散 fast_tokens ∈ [B, F] + fast_mask（驱动 &amp;lt;b&amp;gt;L_FAST-CE&amp;lt;/b&amp;gt;） ｜ ② 连续 actions ∈ [B, 50, D_a] + d_mask（驱动 &amp;lt;b&amp;gt;L_CFM&amp;lt;/b&amp;gt;）&quot; vertex=&quot;1&quot;&gt;
+          &lt;mxGeometry height=&quot;215&quot; width=&quot;1640&quot; x=&quot;40&quot; y=&quot;1065&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;er1&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;raw_ep&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;colA1&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;530&quot; y=&quot;288&quot; /&gt;
+              &lt;mxPoint x=&quot;290&quot; y=&quot;288&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;er2&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;raw_ep&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4e9a51;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;colB1&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;er3&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;raw_ep&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;colC1&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;
+            &lt;Array as=&quot;points&quot;&gt;
+              &lt;mxPoint x=&quot;1190&quot; y=&quot;288&quot; /&gt;
+              &lt;mxPoint x=&quot;1430&quot; y=&quot;288&quot; /&gt;
+            &lt;/Array&gt;
+          &lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ea12&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;colA1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;colA2&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb12&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;colB1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;colB2&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ec12&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;colC1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;colC2&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e_a_tv&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;colA2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.3205;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;trick_vid&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e_b_bo&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;colB2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#8e5ea2;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;batch_out&quot; value=&quot;双路动作标签&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e_c_tt&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;colC2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#c94a4a;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.6795;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;trick_txt&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e_tv_bo&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;trick_vid&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#4a7ebb;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2378;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;batch_out&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e_tt_bo&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;trick_txt&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d9822b;strokeWidth=2.2;fontSize=14;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.7622;entryY=0.0;entryDx=0;entryDy=0;&quot; target=&quot;batch_out&quot; value=&quot;&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;" style="background-color:#ffffff;font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB','Droid Sans Fallback',sans-serif;">
+  <defs>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.07" />
+    </filter>
+    <marker id="arrow_0" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4a7ebb" />
+    </marker>
+    <marker id="arrow_1" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4e9a51" />
+    </marker>
+    <marker id="arrow_2" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#8e5ea2" />
+    </marker>
+    <marker id="arrow_3" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#c94a4a" />
+    </marker>
+    <marker id="arrow_4" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#d9822b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1720" height="1320" fill="#ffffff" />
+  <rect x="40" y="20" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="50.1" font-size="22" text-anchor="middle"><tspan fill="#0f172a" font-weight="700">图 6：MEM 多模态数据预处理、离线大模型 Scratchpad 记忆合成与纠错数据构造管线</tspan></text>
+  <rect x="40" y="88" width="1640" height="56" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="117.5" font-size="15" text-anchor="middle"><tspan fill="#0f172a" font-weight="400">解决核心疑问：原始遥操作录像里只有画面和关节角，训练用的长程文本记忆 m_t 是怎么造出来的？失败重试与纠错恢复数据怎么处理才不会分布偏移？</tspan></text>
+  <rect x="310" y="170" width="1100" height="90" rx="10" ry="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="860.0" y="206.0" font-size="15" text-anchor="middle"><tspan fill="#0f172a" font-weight="700">原始多机器人长程演示与人类干预轨迹库 (Raw Demonstrations + Human-in-the-Loop Corrections)</tspan></text>
+  <text x="860.0" y="227.0" font-size="15" text-anchor="middle"><tspan fill="#0f172a" font-weight="400">包含：多视角相机流 (30/50Hz)、关节与夹爪状态流 (50Hz)、分段子任务标注序列 l_{1:M} 及每段成败/重试标签</tspan></text>
+  <rect x="40" y="315" width="500" height="180" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="354.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">管线 A（视觉与状态）：多尺度滑窗回溯采样</tspan></text>
+  <text x="56.0" y="375.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 从时刻 t 按固定间隔 Δt 向过去抽取 K 帧：</tspan></text>
+  <text x="56.0" y="396.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  - </tspan><tspan fill="#0b4f9c" font-weight="700">预训练</tspan><tspan fill="#172b4d" font-weight="400">：K=6 帧，Δt=1s（覆盖最近 5 秒）</tspan></text>
+  <text x="56.0" y="417.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  - </tspan><tspan fill="#0b4f9c" font-weight="700">后训练</tspan><tspan fill="#172b4d" font-weight="400">：K=18 帧，Δt=3s（扩展覆盖 </tspan><tspan fill="#0b4f9c" font-weight="700">54 秒</tspan><tspan fill="#172b4d" font-weight="400">！）</tspan></text>
+  <text x="56.0" y="438.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#0b4f9c" font-weight="700">起点边界填充</tspan><tspan fill="#172b4d" font-weight="400">：若 t &lt; (K-1)Δt，复制首帧 o_0 填充</tspan></text>
+  <text x="56.0" y="459.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 严格对齐同样 K 个时间戳的关节本体状态 q_{t-K+1:t}</tspan></text>
+  <rect x="610" y="315" width="500" height="180" rx="10" ry="10" fill="#e6f4ea" stroke="#4e9a51" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="626.0" y="354.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">管线 B（连续与离散动作）：未来动作块切片</tspan></text>
+  <text x="626.0" y="375.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 从当前步 t 按 50Hz 向未来截取 </tspan><tspan fill="#1e6b24" font-weight="700">H=50 步（1.0 秒）</tspan></text>
+  <text x="626.0" y="396.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  构成真值动作块 A_t = [a_t, a_{t+1}, ..., a_{t+49}]</tspan></text>
+  <text x="626.0" y="417.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 回合末尾不足 50 步时复制末帧静止动作填充</tspan></text>
+  <text x="626.0" y="438.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#1e6b24" font-weight="700">跨具身零填充</tspan><tspan fill="#172b4d" font-weight="400">：不同自由度机械臂统一在末尾补 0</tspan></text>
+  <text x="626.0" y="459.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  对齐至最大维度 D_a，并记录有效掩码 d_mask</tspan></text>
+  <rect x="1180" y="315" width="500" height="180" rx="10" ry="10" fill="#fff1df" stroke="#d9822b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1196.0" y="354.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">管线 C（长程文本记忆）：子任务与成败提取</tspan></text>
+  <text x="1196.0" y="375.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 将 15 分钟长轨迹按语义事件切分为子任务序列：</tspan></text>
+  <text x="1196.0" y="396.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  如 l_1=拿绿碗进柜, l_2=拿蓝碗进柜, l_3=开左抽屉…</tspan></text>
+  <text x="1196.0" y="417.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 结合夹爪状态与标注器打上</tspan><tspan fill="#9c4a00" font-weight="700">执行结果标记</tspan><tspan fill="#172b4d" font-weight="400">：</tspan></text>
+  <text x="1196.0" y="438.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  [成功完成] / [抓空重试] / [人类接管纠正]</tspan></text>
+  <text x="1196.0" y="459.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 为每个子任务切换时刻构建记忆更新锚点</tspan></text>
+  <rect x="40" y="545" width="500" height="195" rx="10" ry="10" fill="#e8f1fd" stroke="#4a7ebb" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="602.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">图像缩放增强 + 缺失相机掩码 + 状态归一化</tspan></text>
+  <text x="56.0" y="623.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 统一缩放至 </tspan><tspan fill="#0b4f9c" font-weight="700">448 × 448 × 3</tspan><tspan fill="#172b4d" font-weight="400">，像素归一化至 [-1, 1]</tspan></text>
+  <text x="56.0" y="644.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 数据增强：随机颜色抖动、轻微裁剪/旋转防过拟合</tspan></text>
+  <text x="56.0" y="665.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 少于 4 路相机的平台：空缺槽位填零图并置 cam_mask=0</tspan></text>
+  <text x="56.0" y="686.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 本体状态按各平台 </tspan><tspan fill="#0b4f9c" font-weight="700">1%~99% 分位数</tspan><tspan fill="#172b4d" font-weight="400"> 归一化至 [-1, 1]</tspan></text>
+  <rect x="610" y="545" width="500" height="195" rx="10" ry="10" fill="#f3eaf8" stroke="#8e5ea2" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="626.0" y="591.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">分位数归一化 + FAST 频域离散词元化</tspan></text>
+  <text x="626.0" y="612.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#5e2d79" font-weight="700">连续流匹配目标</tspan><tspan fill="#172b4d" font-weight="400">：按各关节 </tspan><tspan fill="#5e2d79" font-weight="700">1%~99% 分位数</tspan><tspan fill="#172b4d" font-weight="400"> 抗异常值</tspan></text>
+  <text x="626.0" y="633.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  归一化到 [-1, 1]，输出 actions ∈ [50, D_a]</tspan></text>
+  <text x="626.0" y="654.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#5e2d79" font-weight="700">离散 FAST 目标</tspan><tspan fill="#172b4d" font-weight="400">：对归一化 [50, D_a] 沿时间维做</tspan></text>
+  <text x="626.0" y="675.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  </tspan><tspan fill="#5e2d79" font-weight="700">离散余弦变换 (DCT)</tspan><tspan fill="#172b4d" font-weight="400"> 提取频域系数 → 标量量化 →</tspan></text>
+  <text x="626.0" y="696.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  </tspan><tspan fill="#5e2d79" font-weight="700">BPE 编码</tspan><tspan fill="#172b4d" font-weight="400">为紧凑整数词元序列 fast_tokens ∈ [F]</tspan></text>
+  <rect x="1180" y="545" width="500" height="195" rx="10" ry="10" fill="#fff1df" stroke="#d9822b" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="1196.0" y="591.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">离线 LLM 递归“失忆便签本 (Scratchpad)”合成</tspan></text>
+  <text x="1196.0" y="612.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">用原论文附录 Prompt 递归调用大模型生成 m_{t+1}：</tspan></text>
+  <text x="1196.0" y="633.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 「每做完一步子任务你就会失忆，只能靠这张便签记事。</tspan></text>
+  <text x="1196.0" y="654.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  旧便签：{m_t}；刚执行：{l_t}。请写出新便签 {m_{t+1}}」</tspan></text>
+  <text x="1196.0" y="675.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">自动归纳合并</tspan><tspan fill="#172b4d" font-weight="400">：绿碗+蓝碗+黄碗进柜 → 「已放好3个碗」</tspan></text>
+  <text x="1196.0" y="696.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9c4a00" font-weight="700">主动遗忘</tspan><tspan fill="#172b4d" font-weight="400">：对后续步骤无用的颜色/临时坐标直接丢弃</tspan></text>
+  <rect x="40" y="800" width="780" height="205" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="862.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">★ 核心数据技巧 1：短程视频保留【失败尝试 → 纠错成功】完整滑窗</tspan></text>
+  <text x="56.0" y="883.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 在陌生桌面高度夹筷子、未知开门方向拉冰箱等任务中，专门采集</tspan><tspan fill="#9e1c1c" font-weight="700">“首次尝试失败 + 随后调整成功”</tspan><tspan fill="#172b4d" font-weight="400">轨迹：</tspan></text>
+  <text x="56.0" y="904.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  例如 t-4s 往左拉冰箱门没拉动（失败） → t 时刻改抓右侧门把手拉开（成功）。</tspan></text>
+  <text x="56.0" y="925.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 切片时让</tspan><tspan fill="#9e1c1c" font-weight="700">失败过程完整落在 K 帧短程视频窗口 o_{t-K+1:t} 内</tspan><tspan fill="#172b4d" font-weight="400">，而在时刻 t 仅用修正后的成功动作算 Loss。</tspan></text>
+  <text x="56.0" y="946.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">效果</tspan><tspan fill="#172b4d" font-weight="400">：模型学会通过视频记忆识别“刚才哪招行不通”，上线后无需微调即可</tspan><tspan fill="#9e1c1c" font-weight="700">上下文当场换招</tspan><tspan fill="#172b4d" font-weight="400">！</tspan></text>
+  <rect x="900" y="800" width="780" height="205" rx="10" ry="10" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="916.0" y="862.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">★ 核心数据技巧 2：长程文本记忆【状态化去重】，根除训练-推理分布偏移</tspan></text>
+  <text x="916.0" y="883.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 如果某子任务失败重试了 3 次，离线生成 m_{t+1} 时</tspan><tspan fill="#9e1c1c" font-weight="700">绝不把失败指令重复写进便签</tspan><tspan fill="#172b4d" font-weight="400">！</tspan></text>
+  <text x="916.0" y="904.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• 若失败未达成里程碑，m_{t+1} 维持真实已完成状态不变（或仅记录有效探索事实，如「左抽屉检查为空」）；</tspan></text>
+  <text x="916.0" y="925.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">  只有当子任务真正成功完成时，才推进里程碑摘要。</tspan></text>
+  <text x="916.0" y="946.0" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#9e1c1c" font-weight="700">效果</tspan><tspan fill="#172b4d" font-weight="400">：无论真机推理时中途失手重试多少次，文本记忆 m_t 永远干净简短，</tspan><tspan fill="#9e1c1c" font-weight="700">100% 落在训练分布之内</tspan><tspan fill="#172b4d" font-weight="400">！</tspan></text>
+  <rect x="40" y="1065" width="1640" height="215" rx="10" ry="10" fill="#fff9db" stroke="#c99a2e" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="56.0" y="1142.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="700">◆ 最终输出给训练器的标准化样本结构（与通用互联网图文/视频 VLM 数据混合采样 Co-training）：</tspan></text>
+  <text x="56.0" y="1163.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#7c5800" font-weight="700">模型输入 (Inputs)</tspan><tspan fill="#172b4d" font-weight="400">： images: [B, V, K, 448, 448, 3] ｜ cam_mask: [B, V] ｜ states: [B, K, D_s] ｜ text_cond(g, m_t, [l_t]): [B, L_cond]</tspan></text>
+  <text x="56.0" y="1184.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#7c5800" font-weight="700">高层监督目标 (π_HL Targets)</tspan><tspan fill="#172b4d" font-weight="400">： target_hl = [m_{t+1} ; l_{t+1} ; &lt;EOS&gt;] ∈ [B, L_hl]  —— 驱动交叉熵损失 </tspan><tspan fill="#7c5800" font-weight="700">L_HL-CE</tspan></text>
+  <text x="56.0" y="1205.5" font-size="15" text-anchor="start"><tspan fill="#172b4d" font-weight="400">• </tspan><tspan fill="#7c5800" font-weight="700">底层监督目标 (π_LL Targets)</tspan><tspan fill="#172b4d" font-weight="400">： ① 离散 fast_tokens ∈ [B, F] + fast_mask（驱动 </tspan><tspan fill="#7c5800" font-weight="700">L_FAST-CE</tspan><tspan fill="#172b4d" font-weight="400">） ｜ ② 连续 actions ∈ [B, 50, D_a] + d_mask（驱动 </tspan><tspan fill="#7c5800" font-weight="700">L_CFM</tspan><tspan fill="#172b4d" font-weight="400">）</tspan></text>
+  <path d="M 530.0 260.0 L 530.0 278.0 Q 530.0 288.0 520.0 288.0 L 300.0 288.0 Q 290.0 288.0 290.0 298.0 L 290.0 315.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <path d="M 860.0 260.0 L 860.0 315.0" fill="none" stroke="#4e9a51" stroke-width="2.2" marker-end="url(#arrow_1)" />
+  <path d="M 1190.0 260.0 L 1190.0 278.0 Q 1190.0 288.0 1200.0 288.0 L 1420.0 288.0 Q 1430.0 288.0 1430.0 298.0 L 1430.0 315.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#arrow_4)" />
+  <path d="M 290.0 495.0 L 290.0 545.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <path d="M 860.0 495.0 L 860.0 545.0" fill="none" stroke="#8e5ea2" stroke-width="2.2" marker-end="url(#arrow_2)" />
+  <path d="M 1430.0 495.0 L 1430.0 545.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#arrow_4)" />
+  <path d="M 290.0 740.0 L 290.0 800.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_3)" />
+  <path d="M 860.0 740.0 L 860.0 1065.0" fill="none" stroke="#8e5ea2" stroke-width="2.2" marker-end="url(#arrow_2)" />
+  <rect x="813.0" y="759.0" width="94.0" height="22" rx="5" ry="5" fill="#ffffff" stroke="#8e5ea2" stroke-width="1.2" />
+  <text x="860.0" y="774.5" font-size="13" font-weight="700" fill="#172b4d" text-anchor="middle">双路动作标签</text>
+  <path d="M 1430.0 740.0 L 1430.0 800.0" fill="none" stroke="#c94a4a" stroke-width="2.2" marker-end="url(#arrow_3)" />
+  <path d="M 430.0 1005.0 L 430.0 1065.0" fill="none" stroke="#4a7ebb" stroke-width="2.2" marker-end="url(#arrow_0)" />
+  <path d="M 1290.0 1005.0 L 1290.0 1065.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#arrow_4)" />
+</svg>
