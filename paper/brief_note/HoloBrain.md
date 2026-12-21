@@ -224,7 +224,7 @@ python scripts/data_visualize.py \
 #### Urdf 回放
 
 ```bash
-python     scripts/replay_hc_tj_mcap_urdf.py     ./data/arrow_dataset/hc_tj_260818_fix/     --episode-index 0     --source actions     --loop
+python     scripts/replay_hc_tj_mcap_urdf.py    数据集名称     --episode-index 0     --source actions     --loop
 ```
 
 ### 设置参数
