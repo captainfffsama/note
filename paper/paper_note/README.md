@@ -1,0 +1,76 @@
+**若使用 github 直接进行观看，请装 `MathJax Plugin for Github` 插件，使得公式可以正常显示，插件地址：<https://github.com/orsharir/github-mathjax>**
+
+**推荐 `git clone` 下来在本地使用支持 Latex 公式的 markdown 编辑器进行浏览，比如 [typora（要找破解版）](https://www.ghxi.com/typora.html),[marktext](https://github.com/marktext/marktext)，[obsidian](https://obsidian.md/)**
+
+# 音频分类
+- [HTS-AT: A Hierarchical Token-Semantic Audio Transformer for Sound Classification and Detection](待分类/HTS-AT_A%20Hierarchical%20Token-Semantic%20Audio%20Transformer%20for%20Sound%20Classification%20and%20Detection.md)
+
+
+# 异常检测
+- [adVAE](cv/adVAE.md)
+- [Anomaly Detection Via Self-Organizing Map 待补](cv/Anomaly%20Detection%20Via%20Self-Organizing%20Map.md)
+- [CFLOW-AD:Real-Time Unsupervised Anomaly Detection with Localization via Conditional Normalizing Flows](cv/CFLOW-AD_Real-Time%20Unsupervised%20Anomaly%20Detection%20with%20Localization%20via%20Conditional%20Normalizing%20Flows.md)
+- [CSI - Novelty Detection via Contrastive Learningon Distributionally Shifted Instances 待补](cv/CSI%20-%20Novelty%20Detection%20via%20Contrastive%20Learningon%20Distributionally%20Shifted%20Instances.md)
+- [Deep Anomaly Detection with Outlier Exposure](cv/Deep%20Anomaly%20Detection%20with%20Outlier%20Exposure.md)
+- [Divide-and-Assemble:Learning Block-wise Memory for Unsupervised Anomaly Detection](cv/Divide-and-Assemble_Learning%20Block-wise%20Memory%20for%20Unsupervised%20Anomaly%20Detection.md)
+- [Explainable Deep One-Class Classification](cv/Explainable%20Deep%20One-Class%20Classification.md)
+- [PaDiM a Patch Distribution Modeling Frameworkfor Anomaly Detection and Localization](cv/PaDiM%20a%20Patch%20Distribution%20Modeling%20Frameworkfor%20Anomaly%20Detection%20and%20Localization.md)
+- [Rethinking Assumptions in Deep Anomaly Detection](cv/Rethinking%20Assumptions%20in%20Deep%20Anomaly%20Detection.md)
+- [Sub-Image Anomaly Detection with Deep Pyramid Correspondences 未完](cv/Sub-Image%20Anomaly%20Detection%20with%20Deep%20Pyramid%20Correspondences.md)
+- [Same Same But DifferNet: Semi-Supervised Defect Detection with Normalizing Flows 未完](cv/Same%20Same%20But%20DifferNet%20Semi-Supervised%20Defect%20Detection%20with%20Normalizing%20Flows.md)
+- [Towards Total Recall in Industrial Anomaly Detection](cv/Towards%20Total%20Recall%20in%20Industrial%20Anomaly%20Detection.md)
+
+
+# 目标检测
+- [Bridging the Gap Between Anchor-based and Anchor-free Detection via Adaptive Training Sample Selection](cv/Bridging%20the%20Gap%20Between%20Anchor-based%20and%20Anchor-free%20Detection%20via%20Adaptive%20Training%20Sample%20Selection.md)
+- [Generalized Focal Loss Learning Qualified andDistributed Bounding Boxes forDense Object Detection 待补](cv/Generalized%20Focal%20Loss%20Learning%20Qualified%20andDistributed%20Bounding%20Boxes%20forDense%20Object%20Detection.md)
+- [ObjectBox: From Centers to Boxes for Anchor-Free Object Detection (2022) 未完](cv/ObjectBox%20From%20Centers%20to%20Boxes%20for%20Anchor-Free%20Object%20Detection.md)
+- [Probabilistic two-stage detection 待补](cv/Probabilistic%20two-stage%20detection.md)
+- [Training-Time-Friendly Network for Real-Time Object Detection 待补](cv/Training-Time-Friendly%20Network%20for%20Real-Time%20Object%20Detection.md)
+- [YOLOv3: An Incremental Improvement.](cv/YOLOv3%20An%20Incremental%20Improvement.md)
+- [YOLOX Exceeding YOLO Series in 2021 (2021)](cv/YOLOX%20Exceeding%20YOLO%20Series%20in%202021.md)
+- [You Only Learn One Representation: Unified Network for Multiple Tasks (YOLOR) (2022)](cv/You%20Only%20Learn%20One%20Representation%20Unified%20Network%20for%20Multiple%20Tasks.md)
+- [YOLOv7:Trainable bag-of-freebies sets new state-of-the-art for real-time object detectors (2022)](cv/YOLOv7%20Trainable%20bag-of-freebies%20sets%20new%20state-of-the-art%20for%20real-time%20object%20detectors.md)
+
+# 自监督
+- [A Simple Framework for Contrastive Learning of Visual Representations 未完](cv/A%20Simple%20Framework%20for%20Contrastive%20Learning%20of%20Visual%20Representations.md)
+- [DINOv2:Learning Robust Visual Features without Supervision](cv/DINOv2_Learning%20Robust%20Visual%20Features%20without%20Supervision.md)
+
+# 模板匹配
+- [QATM](cv/QATM.md)
+- [Fast Template Matching and Update for Video Object Tracking and Segmentation](cv/Fast%20Template%20Matching%20and%20Update%20for%20Video%20Object%20Tracking%20and%20Segmentation.md)
+
+# 图像检索
+- [Deep Unsupervised Image Hashing by Maximizing Bit Entropy](cv/Deep%20Unsupervised%20Image%20Hashing%20by%20Maximizing%20Bit%20Entropy.md)
+- [Greedy Hash-Towards Fast Optimization for Accurate Hash Coding in CNN](cv/Greedy%20Hash-Towards%20Fast%20Optimization%20for%20Accurate%20Hash%20Coding%20in%20CNN.md)
+- [Hashing with Angular Reconstructive Embeddings](cv/Hashing%20with%20Angular%20Reconstructive%20Embeddings.md)
+- [NetVLAD](cv/NetVLAD.md)
+- [unsupervised triplet hashing for fast image retrieval](cv/unsupervised%20triplet%20hashing%20for%20fast%20image%20retrieval.md)
+
+# 图像配准
+- [GOCor:Bringing Globally Optimized Correspondence Volumes into Your Neural Network](cv/GOCor_Bringing_Globally_Optimized_Correspondence_Volumes_into_Your_Neural_Network.md)
+- [Image-and-Spatial Transformer Networksfor Structure-Guided Image Registration 待补](cv/Image-and-Spatial%20Transformer%20Networksfor%20Structure-Guided%20Image%20Registration.md)
+- [LISRD](cv/LISRD.md)
+- [Making Affine Correspondences Work in Camera Geometry Computation 未完](cv/Making%20Affine%20Correspondences%20Work%20in%20Camera%20Geometry%20Computation.md)
+- [Motion Basis Learning for Unsupervised Deep Homography Estimation with Subspace Projection](cv/Motion%20Basis%20Learning%20for%20Unsupervised%20Deep%20Homography%20Estimation%20with%20Subspace%20Projection.md)
+- [Neural Outlier Rejection For Self-supervised Keypoint Learning](cv/Neural%20Outlier%20Rejection%20For%20Self-supervised%20Keypoint%20Learning.md)
+- [Unsupervised Deep Image Stitching: Reconstructing Stitched Features to Images 未完](cv/Unsupervised%20Deep%20Image%20Stitching%20Reconstructing%20Stitched%20Features%20to%20Images.md)
+- [SuperPoint](cv/SuperPoint.md)
+- [UnsuperPoint](cv/UnsuperPoint.md)
+
+
+# 变化检测
+- [Weakly  Supervised  Silhouette-based  Semantic  Scene  Change  Detection 待补](cv/Weakly%20%20Supervised%20%20Silhouette-based%20%20Semantic%20%20Scene%20%20Change%20%20Detection.md)
+
+# 目标跟踪
+- [SiamMOT Siamese Multi-Object Tracking 待补](cv/SiamMOT%20Siamese%20Multi-Object%20Tracking.md)
+
+# One-shot detection
+- [OS2D: One-Stage One-Shot Object Detection by Matching Anchor Features](cv/OS2D_One-Stage%20One-Shot%20Object%20Detection%20by%20Matching%20Anchor%20Features.md)
+
+# 关键点检测
+- [Keypoint Communities 待补](cv/Keypoint%20Communities.md)
+- [DEKR:Bottom-Up Human Pose Estimation Via Disentangled Keypoint Regression](cv/DEKR_Bottom-Up%20Human%20Pose%20Estimation%20Via%20Disentangled%20Keypoint%20Regression.md)
+
+# 基础模型
+- [An Image is Worth 16x16 Words:Transformers for Image Recognition at Scale](cv/An%20Image%20is%20Worth%2016x16%20Words%20Transformers%20for%20Image%20Recognition%20at%20Scale.md)
